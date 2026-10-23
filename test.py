@@ -1,6 +1,6 @@
 import requests
 
-API_URL = "http://localhost:8000/users/"  # use your computer's LAN IP if running from another device
+API_URL = "http://localhost:8000/user/2"  # use your computer's LAN IP if running from another device
 
 user = {
     "user_id": 2,                      # max 2 digits
@@ -12,8 +12,8 @@ user = {
 }
 
 try:
-    res = requests.post(API_URL, json=user, timeout=10)
-    data = res.json()
+    res = requests.get(API_URL, timeout=10)
+    data = res
 
     if res.ok:
         print("Created:", data)
