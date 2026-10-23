@@ -1,18 +1,18 @@
-import uvicorn
-import database.queries
 from fastapi import FastAPI
-from sqlmodel import create_engine
-
+from sqlmodel import create_engine, SQLModel
 from database.schemas import *
-from database.queries import *
+from database.queries import db_connection
+import uvicorn
+
+dbengine = create_engine("sqlite:///database/database.db")
+SQLModel.metadata.create_all(dbengine)
 
 app = FastAPI()
 
-@app.post("/signup/")
+@app.post("/users")
 def add_user(user: User):
-  con = db_connect()
-  print(user.__class__)
-  con.add_user(user)
+    con = db_connection(engine=dbengine)
+    con.add_user(table=user)
 
 
 
