@@ -1,6 +1,16 @@
-from sqlmodel import create_engine, SQLModel
-import schemas
+from sqlmodel import create_engine, SQLModel, Session
+from database.schemas import *
 
-engine = create_engine("sqlite:///database.db")
+db_engine = create_engine("sqlite:///database.db")
 
-SQLModel.metadata.create_all(engine)
+SQLModel.metadata.create_all(db_engine)
+
+class db_connect():
+  def __init__(self):
+    db_connect.engine = create_engine("sqlite:///database/database.db")
+
+  def add_user(self, user: User):
+    #used to add a user to the database 
+    with Session(db_connect.engine) as session:
+      session.add(user)
+      session.commit()
