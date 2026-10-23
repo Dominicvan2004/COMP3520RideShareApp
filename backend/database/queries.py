@@ -8,7 +8,7 @@ class db_connection():
     def __init__(self, engine: Engine):
         self.engine = engine
 
-    def add_user(self, table: SQLModel):
+    def add(self, table: SQLModel):
         with Session(self.engine) as session:
             session.add(table)
             session.commit()
