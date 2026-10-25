@@ -1,6 +1,7 @@
 import requests
 
-API_URL = "http://localhost:8000/user/2"  # use your computer's LAN IP if running from another device
+params = "sam@example.com/5551234567"
+API_URL = "http://localhost:8000/user/{params}"  # use your computer's LAN IP if running from another device
 
 user = {
     "user_id": 2,                      # max 2 digits

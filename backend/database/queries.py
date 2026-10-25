@@ -13,9 +13,10 @@ class db_connection():
             session.add(table)
             session.commit()
 
-    def get_user(self, user_id:int)->User:
+    def login(self, email:str, password:str )->User:
+
         with Session(self.engine) as session:
-            statement = select(User).where(User.user_id == user_id)
+            statement = select(User).where(User.tru_email == email, User.password == password)
             res = session.exec(statement)
 
             return(res.one())
