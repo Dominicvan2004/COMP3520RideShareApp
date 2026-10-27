@@ -6,51 +6,13 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const colors = {
-  background: '#101114',
-  surface: '#1c1e23',
-  border: '#30333b',
-  muted: '#979ca8',
-  primary: '#345bff',
-  text: '#ffffff',
-};
-
-const fonts = {
-  regular: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semiBold: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
-};
-
-const icons = {
-  mail: require('../../assets/login/mail.svg'),
-  lock: require('../../assets/login/lock-keyhole.svg'),
-  eyeOff: require('../../assets/login/eye-off.svg'),
-  arrowRight: require('../../assets/login/arrow-right.svg'),
-};
-
-function FormField({ label, icon, trailing, ...inputProps }) {
-  return (
-    <View style={styles.field}>
-      <Text style={styles.fieldLabel}>{label}</Text>
-      <View style={styles.input}>
-        <Image source={icon} style={styles.inputIcon} contentFit="contain" />
-        <TextInput
-          style={styles.inputText}
-          placeholderTextColor={colors.muted}
-          {...inputProps}
-        />
-        {trailing}
-      </View>
-    </View>
-  );
-}
+import FormField from '../components/FormField';
+import { colors, fonts, icons } from '../theme';
 
 export default function LoginScreen({ onLogin, onCreateAccount, onForgotPassword, onGoogle }) {
   const [email, setEmail] = useState('');
@@ -191,36 +153,9 @@ const styles = StyleSheet.create({
   form: {
     gap: 14,
   },
-  field: {
-    gap: 7,
-  },
-  fieldLabel: {
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    lineHeight: 17,
-    color: colors.muted,
-  },
-  input: {
-    height: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
   inputIcon: {
     width: 18,
     height: 18,
-  },
-  inputText: {
-    flex: 1,
-    fontFamily: fonts.regular,
-    fontSize: 14,
-    color: colors.text,
-    padding: 0,
   },
   forgot: {
     fontFamily: fonts.medium,

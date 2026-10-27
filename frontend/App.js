@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import {
@@ -9,8 +10,10 @@ import {
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import LoginScreen from './src/screens/LoginScreen';
+import CreateAccountScreen from './src/screens/CreateAccountScreen';
 
 export default function App() {
+  const [screen, setScreen] = useState('login');
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -24,7 +27,11 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <LoginScreen />
+      {screen === 'login' ? (
+        <LoginScreen onCreateAccount={() => setScreen('create')} />
+      ) : (
+        <CreateAccountScreen onBack={() => setScreen('login')} />
+      )}
       <StatusBar style="light" />
     </SafeAreaProvider>
   );
