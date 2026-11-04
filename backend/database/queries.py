@@ -9,6 +9,7 @@ class db_connection():
         self.engine = engine
 
     def add(self, table: SQLModel):
+
         with Session(self.engine) as session:
             session.add(table)
             session.commit()
@@ -20,6 +21,9 @@ class db_connection():
             res = session.exec(statement)
 
             return(res.one())
+
+
+
 
         
     
