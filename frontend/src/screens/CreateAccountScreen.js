@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import FormField from '../components/FormField';
 import { colors, fonts, icons } from '../theme';
 
-export default function CreateAccountScreen({ onBack }) {
+export default function CreateAccountScreen({ onBack, onCreateAccount, onLogin }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -122,6 +122,9 @@ export default function CreateAccountScreen({ onBack }) {
 
           <Pressable
             style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+            onPress={() =>
+              onCreateAccount?.({ full_name: name, tru_email: email, phone_number: phone, password })
+            }
             accessibilityRole="button"
           >
             <Image source={icons.arrowRight} style={styles.buttonIcon} contentFit="contain" />
@@ -129,7 +132,10 @@ export default function CreateAccountScreen({ onBack }) {
           </Pressable>
 
           <Text style={styles.footer}>
-            Already riding with us? <Text style={styles.footerLink}>Log in</Text>
+            Already riding with us?{' '}
+            <Text style={styles.footerLink} onPress={onLogin}>
+              Log in
+            </Text>
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>
