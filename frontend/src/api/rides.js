@@ -1,25 +1,23 @@
-import { mockDelay, request, USE_MOCK } from './client';
-import { ratings, rides, users, vehicles } from './mockData';
+import { supabase } from './supabase';
 
-function averageRating(userId) {
-  const scores = ratings.filter((r) => r.reviewee_id === userId).map((r) => r.rating_score);
-  if (scores.length === 0) return null;
-  return scores.reduce((sum, s) => sum + s, 0) / scores.length;
-}
+// The rides table stores a photo key; the images themselves ship with the app.
+const photos = {
+  clearwater: require('../../assets/login/destination-photo.png'),
+  tru: require('../../assets/create-account/destination-photo.jpg'),
+};
 
-// Joins a rides row with its driver and vehicle, the shape the ride cards use.
-function withDetails(ride) {
-  const driver = users.find((u) => u.user_id === ride.driver_id);
-  const vehicle = vehicles.find((v) => v.vehicle_id === ride.vehicle_id);
+// Turns a rides row into the shape the ride cards use.
+function withDetails({ driver_name, driver_rating, photo, ...ride }) {
   return {
     ...ride,
+    price_per_seat: Number(ride.price_per_seat),
+    photo: photos[photo] ?? photos.tru,
     driver: {
-      user_id: driver.user_id,
-      full_name: driver.full_name,
-      photo_url: null, // not in backend
-      rating: averageRating(driver.user_id),
+      user_id: ride.driver_id,
+      full_name: driver_name,
+      photo_url: null,
+      rating: driver_rating == null ? null : Number(driver_rating),
     },
-    vehicle,
   };
 }
 
@@ -32,33 +30,30 @@ function startOfDay(date) {
 /**
  * Rides with free seats, soonest first.
  * filters: { origin, destination, date (rides on or after this day), seats }
- * There is no backend route for this yet, so it always uses mock data.
  */
 export async function getRides({ origin, destination, date, seats = 1 } = {}) {
-  const matches = (value, query) => !query || value.toLowerCase().includes(query.trim().toLowerCase());
-  const from = date ? startOfDay(date) : null;
-  const result = rides
-    .filter((r) => r.available_seats >= seats)
-    .filter((r) => matches(r.origin, origin) && matches(r.destination, destination))
-    .filter((r) => !from || new Date(r.departure_time) >= from)
-    .sort((a, b) => new Date(a.departure_time) - new Date(b.departure_time))
-    .map(withDetails);
-  return mockDelay(result);
+  let query = supabase.from('rides').select('*').gte('available_seats', seats).order('departure_time');
+  if (origin?.trim()) query = query.ilike('origin', `%${origin.trim()}%`);
+  if (destination?.trim()) query = query.ilike('destination', `%${destination.trim()}%`);
+  if (date) query = query.gte('departure_time', startOfDay(date).toISOString());
+  const { data, error } = await query;
+  if (error) throw error;
+  return data.map(withDetails);
 }
 
-// There is no backend route for this yet, so it always uses mock data.
 export async function getRide(rideId) {
-  const ride = rides.find((r) => r.ride_id === Number(rideId));
-  return mockDelay(ride ? withDetails(ride) : null);
+  const { data, error } = await supabase.from('rides').select('*').eq('ride_id', Number(rideId)).maybeSingle();
+  if (error) throw error;
+  return data ? withDetails(data) : null;
 }
 
-// Backend: POST /post_ride
+// shortcut: needs an insert policy on rides (RLS only allows reads), add one once Supabase auth is set up.
 export async function postRide({ driver_id, vehicle_id, origin, destination, departure_time, available_seats, price_per_seat }) {
-  const body = { driver_id, vehicle_id, origin, destination, departure_time, available_seats, price_per_seat };
-  if (!USE_MOCK) {
-    return request('/post_ride', { method: 'POST', body: JSON.stringify(body) });
-  }
-  const ride = { ride_id: rides.length + 1, ...body };
-  rides.push(ride);
-  return mockDelay(ride);
+  const { data, error } = await supabase
+    .from('rides')
+    .insert({ driver_id, vehicle_id, origin, destination, departure_time, available_seats, price_per_seat })
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
 }

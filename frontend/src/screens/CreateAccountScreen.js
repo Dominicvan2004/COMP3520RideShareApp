@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import FormField from '../components/FormField';
 import { colors, fonts, icons } from '../theme';
 
-export default function CreateAccountScreen({ onBack, onCreateAccount, onLogin }) {
+export default function CreateAccountScreen({ onBack, onCreateAccount, onLogin, busy, error, notice }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -120,15 +120,19 @@ export default function CreateAccountScreen({ onBack, onCreateAccount, onLogin }
             </Text>
           </Pressable>
 
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          {notice ? <Text style={styles.notice}>{notice}</Text> : null}
           <Pressable
-            style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.button, (pressed || busy || !agreed) && styles.pressed]}
             onPress={() =>
               onCreateAccount?.({ full_name: name, tru_email: email, phone_number: phone, password })
             }
+            disabled={busy || !agreed}
             accessibilityRole="button"
+            accessibilityState={{ disabled: !!busy || !agreed }}
           >
             <Image source={icons.arrowRight} style={styles.buttonIcon} contentFit="contain" />
-            <Text style={styles.buttonText}>Create account</Text>
+            <Text style={styles.buttonText}>{busy ? 'Creating account…' : 'Create account'}</Text>
           </Pressable>
 
           <Text style={styles.footer}>
@@ -277,6 +281,20 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 13,
     color: colors.muted,
+    textAlign: 'center',
+  },
+  error: {
+    fontFamily: fonts.medium,
+    fontSize: 12,
+    lineHeight: 17,
+    color: '#ff6b6b',
+    textAlign: 'center',
+  },
+  notice: {
+    fontFamily: fonts.medium,
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.text,
     textAlign: 'center',
   },
   footerLink: {

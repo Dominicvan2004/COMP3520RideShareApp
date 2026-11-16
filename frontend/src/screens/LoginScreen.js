@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import FormField from '../components/FormField';
 import { colors, fonts, icons } from '../theme';
 
-export default function LoginScreen({ onLogin, onCreateAccount, onForgotPassword, onGoogle }) {
+export default function LoginScreen({ onLogin, onCreateAccount, onForgotPassword, onGoogle, busy, error }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -81,13 +81,16 @@ export default function LoginScreen({ onLogin, onCreateAccount, onForgotPassword
           </View>
 
           <View style={styles.actions}>
+            {error ? <Text style={styles.error}>{error}</Text> : null}
             <Pressable
-              style={({ pressed }) => [styles.button, styles.primaryButton, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.button, styles.primaryButton, (pressed || busy) && styles.pressed]}
               onPress={() => onLogin?.({ email, password })}
+              disabled={busy}
               accessibilityRole="button"
+              accessibilityState={{ disabled: !!busy }}
             >
               <Image source={icons.arrowRight} style={styles.buttonIcon} contentFit="contain" />
-              <Text style={styles.buttonText}>Log in</Text>
+              <Text style={styles.buttonText}>{busy ? 'Logging in…' : 'Log in'}</Text>
             </Pressable>
 
             <Text style={styles.divider}>or continue with</Text>
@@ -205,6 +208,13 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 13,
     color: colors.muted,
+    textAlign: 'center',
+  },
+  error: {
+    fontFamily: fonts.medium,
+    fontSize: 12,
+    lineHeight: 17,
+    color: '#ff6b6b',
     textAlign: 'center',
   },
   footerLink: {

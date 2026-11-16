@@ -34,7 +34,11 @@ export default function RootLayout() {
 // Logged out: only Login and Create account exist. Logged in: only the tabs and ride screens.
 // Expo Router moves you between them automatically when the auth state changes.
 function RootStack() {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, isLoading } = useAuth();
+  // Wait until the saved Supabase session has been read, so a logged-in user doesn't flash the login screen.
+  if (isLoading) {
+    return null;
+  }
   return (
     <Stack
       screenOptions={{
