@@ -1,8 +1,7 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 
-import { login as apiLogin } from './api';
-
-// Fake session for now: it lives in memory, so reloading the app logs you out.
+// Local session only: there is no backend yet, so any email and password logs you in.
+// It lives in memory, so reloading the app logs you out.
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -12,7 +11,7 @@ export function AuthProvider({ children }) {
     () => ({
       user,
       isSignedIn: user != null,
-      signIn: async (email, password) => setUser(await apiLogin(email, password)),
+      signIn: async (email) => setUser({ full_name: email.trim().split('@')[0], tru_email: email.trim() }),
       signInAs: setUser,
       signOut: () => setUser(null),
     }),

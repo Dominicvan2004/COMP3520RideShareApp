@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 
 import CreateAccountScreen from '../screens/CreateAccountScreen';
-import { signup } from '../api';
 import { useAuth } from '../auth';
 
 export default function CreateAccount() {
@@ -11,7 +10,7 @@ export default function CreateAccount() {
     <CreateAccountScreen
       onBack={goToLogin}
       onLogin={goToLogin}
-      onCreateAccount={async (details) => signInAs(await signup(details))}
+      onCreateAccount={({ password, ...details }) => signInAs(details)}
     />
   );
 }

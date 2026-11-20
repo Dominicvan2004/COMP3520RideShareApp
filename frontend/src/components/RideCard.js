@@ -8,7 +8,9 @@ import { colors, fonts, icons, radius } from '../theme';
 import { formatPrice, formatRideTimes, seatsLeftLabel } from '../utils/format';
 
 // "Available ride" card from the Home/Explore Figma screen.
-// ride is the shape returned by getRides() in src/api/rides.js.
+// ride: { origin, destination, departure_time, arrival_time, pickup_point, dropoff_point,
+//   available_seats, price_per_seat, photo, driver: { full_name, photo_url, rating } }
+const DEFAULT_PHOTO = require('../../assets/login/destination-photo.png');
 export default function RideCard({ ride, onPress }) {
   return (
     <Pressable
@@ -18,7 +20,7 @@ export default function RideCard({ ride, onPress }) {
       accessibilityLabel={`Ride from ${ride.origin} to ${ride.destination}, ${formatPrice(ride.price_per_seat)}`}
     >
       <View style={styles.photoHeader}>
-        <Image source={ride.photo} style={styles.photo} contentFit="cover" />
+        <Image source={ride.photo ?? DEFAULT_PHOTO} style={styles.photo} contentFit="cover" />
         <StatusBadge
           style={styles.badge}
           status="seats"
@@ -45,9 +47,9 @@ export default function RideCard({ ride, onPress }) {
         <View style={styles.divider} />
 
         <DriverRow
-          name={ride.driver.full_name}
-          photoUri={ride.driver.photo_url}
-          rating={ride.driver.rating}
+          name={ride.driver?.full_name ?? 'Driver'}
+          photoUri={ride.driver?.photo_url}
+          rating={ride.driver?.rating}
         />
       </View>
     </Pressable>

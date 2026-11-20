@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,12 +13,51 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import FilterChip from '../components/FilterChip';
 import RideCard from '../components/RideCard';
-import { getRides } from '../api';
 import { useAuth } from '../auth';
 import { colors, fonts, icons, radius } from '../theme';
 import { formatDay, greeting } from '../utils/format';
 
 const MAX_PASSENGERS = 4;
+
+function daysFromNow(days, hours, minutes) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(hours, minutes, 0, 0);
+  return d.toISOString();
+}
+
+// Sample rides so the ride cards show up while there is no backend.
+// Replace with real data once rides come from the database.
+const SAMPLE_RIDES = [
+  {
+    ride_id: 1,
+    origin: 'Kamloops',
+    destination: 'Clearwater',
+    departure_time: daysFromNow(3, 9, 30),
+    arrival_time: daysFromNow(3, 15, 45),
+    pickup_point: 'London Drugs Downtown',
+    dropoff_point: 'Shell Gas Station',
+    available_seats: 3,
+    price_per_seat: 36,
+    photo: require('../../assets/login/destination-photo.png'),
+    driver: { full_name: 'Lila Fry', photo_url: null, rating: 4.9 },
+  },
+  {
+    ride_id: 2,
+    origin: 'Aberdeen',
+    destination: 'TRU',
+    departure_time: daysFromNow(0, 11, 15),
+    arrival_time: daysFromNow(0, 12, 55),
+    pickup_point: 'Costco Kamloops',
+    dropoff_point: 'Arts and Education Building',
+    available_seats: 2,
+    price_per_seat: 8,
+    photo: require('../../assets/create-account/destination-photo.jpg'),
+    driver: { full_name: 'Leslie Chow', photo_url: null, rating: 2.1 },
+  },
+];
+
+const matches = (value, query) => !query || value.toLowerCase().includes(query.trim().toLowerCase());
 
 // Home / Explore (Figma node 1:401)
 export default function ExploreScreen() {
@@ -30,26 +68,15 @@ export default function ExploreScreen() {
   const [destination, setDestination] = useState('');
   const [passengers, setPassengers] = useState(1);
   const [date] = useState(() => new Date());
-  const [rides, setRides] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Origin only filters once search is tapped, so the default "Kamloops"
+  // doesn't hide rides that start elsewhere in town.
+  const [originFilter, setOriginFilter] = useState('');
 
-  const search = useCallback(
-    async (filters) => {
-      setLoading(true);
-      try {
-        setRides(await getRides(filters));
-      } finally {
-        setLoading(false);
-      }
-    },
-    []
-  );
+  const search = () => setOriginFilter(origin);
 
-  // Origin is left out of the automatic search so the default "Kamloops"
-  // doesn't hide rides that start elsewhere in town. Tapping search applies it.
-  useEffect(() => {
-    search({ destination, date, seats: passengers });
-  }, [search, destination, date, passengers]);
+  const rides = SAMPLE_RIDES.filter((r) => r.available_seats >= passengers)
+    .filter((r) => matches(r.origin, originFilter) && matches(r.destination, destination))
+    .sort((a, b) => new Date(a.departure_time) - new Date(b.departure_time));
 
   const swap = () => {
     setOrigin(destination);
@@ -91,7 +118,7 @@ export default function ExploreScreen() {
               placeholder="Where from?"
               placeholderTextColor={colors.muted}
               returnKeyType="search"
-              onSubmitEditing={() => search({ origin, destination, date, seats: passengers })}
+              onSubmitEditing={() => search()}
             />
             <Pressable onPress={swap} hitSlop={10} accessibilityRole="button" accessibilityLabel="Swap pickup and destination">
               <Image source={icons.arrowDownUp} style={styles.actionIcon} contentFit="contain" />
@@ -107,10 +134,10 @@ export default function ExploreScreen() {
               placeholder="Where are you going?"
               placeholderTextColor={colors.muted}
               returnKeyType="search"
-              onSubmitEditing={() => search({ origin, destination, date, seats: passengers })}
+              onSubmitEditing={() => search()}
             />
             <Pressable
-              onPress={() => search({ origin, destination, date, seats: passengers })}
+              onPress={() => search()}
               hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel="Search rides"
@@ -133,19 +160,17 @@ export default function ExploreScreen() {
         <View style={styles.results}>
           <View style={styles.resultsHeading}>
             <Text style={styles.resultsTitle}>Available rides</Text>
-            {!loading && <Text style={styles.resultsCount}>{rides.length} nearby</Text>}
+            <Text style={styles.resultsCount}>{rides.length} nearby</Text>
           </View>
 
-          {loading ? (
-            <ActivityIndicator color={colors.primary} style={styles.loading} />
-          ) : rides.length === 0 ? (
+          {rides.length === 0 ? (
             <Text style={styles.empty}>No rides match your search yet. Try another destination or date.</Text>
           ) : (
             rides.map((ride) => (
               <RideCard
                 key={ride.ride_id}
                 ride={ride}
-                onPress={() => router.push({ pathname: '/ride/[id]', params: { id: ride.ride_id } })}
+                onPress={() => router.push({ pathname: '/ride/[id]', params: { id: ride.ride_id, origin: ride.origin, destination: ride.destination } })}
               />
             ))
           )}
@@ -253,9 +278,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 17,
     color: colors.muted,
-  },
-  loading: {
-    paddingVertical: 32,
   },
   empty: {
     fontFamily: fonts.regular,
