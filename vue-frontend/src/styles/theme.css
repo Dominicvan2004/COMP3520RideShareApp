@@ -1,0 +1,114 @@
+/* Design tokens: colors, spacing, radius, fonts. */
+:root {
+  --color-background: #101114;
+  --color-surface: #1c1e23;
+  --color-border: #30333b;
+  --color-muted: #979ca8;
+  --color-primary: #345bff;
+  --color-text: #ffffff;
+
+  /* Light ride/booking cards that sit on the dark background */
+  --color-card: #f5f6f8;
+  --color-card-text: #111318;
+  --color-card-muted: #666c78;
+  --color-card-divider: #dfe2e8;
+  --color-white: #ffffff;
+
+  /* Status badge colors. "confirmed" and "seats" come from the Figma, the rest aren't designed yet. */
+  --status-confirmed-bg: var(--color-primary);
+  --status-confirmed-text: var(--color-white);
+  --status-seats-bg: var(--color-white);
+  --status-seats-text: var(--color-card-text);
+  --status-pending-bg: #f5a524;
+  --status-pending-text: var(--color-card-text);
+  --status-cancelled-bg: #e5484d;
+  --status-cancelled-text: var(--color-white);
+  --status-completed-bg: var(--color-surface);
+  --status-completed-text: var(--color-muted);
+
+  --space-xxs: 2px;
+  --space-xs: 5px;
+  --space-sm: 8px;
+  --space-md: 10px;
+  --space-lg: 14px;
+  --space-xl: 20px;
+  --space-xxl: 24px;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 100px;
+
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --color-link: #0357ff;
+  --color-danger: #ff2427;
+  --color-danger-muted: #c5999a;
+
+  /* Layout. Below 900px the app uses the phone layout from the Figma (bottom tab bar);
+     at 900px and up it switches to the desktop layout (top navigation, multi-column pages). */
+  --page-max-width: 1180px;
+  --page-gutter: 24px;
+  --top-nav-height: 68px;
+  --tab-bar-height: 64px;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --page-gutter: 40px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font);
+  font-weight: var(--weight-regular);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+input {
+  font: inherit;
+  color: inherit;
+}
+
+img {
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
