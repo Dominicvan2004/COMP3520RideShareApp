@@ -12,7 +12,9 @@ user = {
     "role": "admin"                  # 1-10 chars
 }
 
-requests.post(
+res = requests.post(
     url=API_URL,
     json=user
 )
+
+print(res.status_code)
