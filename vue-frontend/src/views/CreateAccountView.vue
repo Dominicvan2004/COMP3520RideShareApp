@@ -1,25 +1,30 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
 
 import FormField from '@/components/FormField.vue';
 import PageHeading from '@/components/PageHeading.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
+import SegmentedControl from '@/components/SegmentedControl.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { useAuth } from '@/auth';
+import { describe, signUp } from '@/api/backend';
 import { createAccountPhoto, icons } from '@/theme';
 
 // Figma frame "Create account" (1:521)
-const { createAccount } = useAuth();
-const router = useRouter();
 
 const fullName = ref('');
 const email = ref('');
 const phone = ref('');
 const password = ref('');
+const role = ref('passenger');
+const ROLES = [
+  { value: 'passenger', label: 'Passenger' },
+  { value: 'driver', label: 'Driver' },
+];
 const showPassword = ref(false);
 const agreed = ref(false);
 const submitted = ref(false);
+const result = ref(null); // last backend response, shown under the form
+const loading = ref(false);
 
 const passwordOk = computed(() => password.value.length >= 8 && /\d/.test(password.value));
 const errors = computed(() => {
@@ -34,8 +39,16 @@ const errors = computed(() => {
 async function submit() {
   submitted.value = true;
   if (errors.value.length) return;
-  await createAccount({ fullName: fullName.value, email: email.value, phone: phone.value });
-  router.replace({ name: 'explore' });
+  loading.value = true;
+  // POST /add. Nothing is stored here: the response is only shown.
+  result.value = await signUp({
+    full_name: fullName.value.trim(),
+    tru_email: email.value.trim(),
+    password: password.value,
+    phone_number: phone.value.trim(),
+    role: role.value,
+  });
+  loading.value = false;
 }
 </script>
 
@@ -86,6 +99,7 @@ async function submit() {
           </template>
         </FormField>
         <p class="hint" :class="{ ok: passwordOk }">At least 8 characters, including a number.</p>
+        <SegmentedControl v-model="role" :options="ROLES" label="Account type" />
       </div>
 
       <label class="terms">
@@ -103,7 +117,9 @@ async function submit() {
         <li v-for="e in errors" :key="e">{{ e }}</li>
       </ul>
 
-      <PrimaryButton type="submit" title="Create account" :icon="icons.arrowRight" />
+      <p v-if="result" class="result" :class="{ ok: result.ok }" role="status">{{ describe(result) }}</p>
+
+      <PrimaryButton type="submit" :title="loading ? 'Creating account…' : 'Create account'" :icon="icons.arrowRight" :disabled="loading" />
 
       <p class="footer">
         Already riding with us?
@@ -219,6 +235,18 @@ async function submit() {
   font-size: 12px;
   line-height: 1.5;
   color: var(--status-cancelled-bg);
+}
+
+.result {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: break-word;
+  color: var(--status-cancelled-bg);
+}
+
+.result.ok {
+  color: var(--color-primary);
 }
 
 .footer {

@@ -1,54 +1,53 @@
 # TRU Rideshare (Vue web version)
 
-Web version of TRU Rideshare, built with Vite, Vue 3 and Vue Router from the Figma mobile design
-(file "TRU Rideshare"). It was ported from the Expo / React Native app, which still lives on the
-`Amir` branch.
+Bare-bones web front end built with Vite, Vue 3 and Vue Router. For now it has two pages,
+log in and create account, and both talk to the FastAPI backend in `backend/`.
+
+## Run it
+
+Start the backend (from `backend/`):
+
+```
+.\venv\Scripts\Activate.ps1
+uvicorn main:app --reload      # http://127.0.0.1:8000
+```
+
+Then the front end (from `vue-frontend/`):
 
 ```
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production build in dist/
+npm run dev                    # http://localhost:5173
 ```
 
 ## Pages
 
-The web app keeps the same screens as the Expo app (Figma "Chats" is not built). Below 900px wide the app uses the Figma phone layout (bottom tab bar);
-from 900px up it switches to a desktop layout (top navigation, multi-column pages).
+| Route             | Request sent                          |
+| ----------------- | ------------------------------------- |
+| `/login`          | `GET /login/{tru_email}/{password}`   |
+| `/create-account` | `POST /add`                           |
 
-| Figma frame                         | Route                  | Desktop layout                                   |
-| ----------------------------------- | ---------------------- | ------------------------------------------------ |
-| Login                               | `/login`               | Photo on the left half, form on the right        |
-| Create account                      | `/create-account`      | Same split as Login, with validation             |
-| Home                                | `/`                    | Search panel pinned left, ride cards in a grid   |
-| Ride booking                        | `/ride/:id`            | Trip on the left, seats and price pinned right   |
-| Current bookings + Your rides       | `/bookings`            | "Are you a passenger?" switch flips the two      |
-| Post a ride                         | `/post-ride`           | Form left, live Explore preview + publish right  |
-| Booking Notifications               | (dialog)               | "Unsaved progress" dialog when leaving Post a ride |
-| Profile                             | `/profile`             | Identity and stats left, settings right          |
+Each form shows the backend's response under it. There is no auth yet: nothing is
+stored in the browser, and there are no sessions, tokens or route guards.
 
-Logged out you can only reach login and create account; logged in you can't reach them.
+## How requests reach the backend
+
+The browser calls `/api/...` on the Vite dev server, which forwards it to the backend
+(see `server.proxy` in `vite.config.js`). The backend address comes from `VITE_API_URL`
+in `.env` (default `http://127.0.0.1:8000`). Because the browser only talks to the dev
+server, the backend needs no CORS setup. Restart `npm run dev` after changing `.env`.
 
 ## Layout
 
 ```
 src/
-  main.js              app entry (fonts, global CSS, router)
-  router/index.js      routes + login guard
-  layouts/AppLayout.vue   signed-in shell: top nav (desktop) / tab bar (phone)
-  layouts/AuthLayout.vue  login + create account shell
-  views/               one file per page
-  components/          shared pieces (RideCard, BookingCard, RouteStops, ToggleSwitch...)
-  styles/theme.css     design tokens as CSS variables (from the Figma)
-  styles/page.css      shared page scaffolding (.page, .light-card, .panel, .split)
-  theme.js             icon and photo imports
-  assets/              SVG icons and photos (assets/figma = exported from the Figma file)
-  api/mockData.js      in-memory sample data (rides, bookings, trips, profile)
-  auth.js              in-memory login (no backend yet)
-  utils/format.js      date, price and seat label helpers
+  main.js                    app entry (fonts, global CSS, router)
+  router/index.js            the two routes
+  api/backend.js             fetch calls to the backend
+  views/LoginView.vue        log in form
+  views/CreateAccountView.vue  create account form
+  layouts/AuthLayout.vue     photo + form shell for both pages
+  components/                FormField, PrimaryButton, PageHeading, SegmentedControl
+  styles/theme.css           design tokens as CSS variables
+  theme.js                   icon and photo imports
+  assets/                    icons and photos for the two pages
 ```
-
-All data is mock and lives in memory: booking a ride or publishing a ride
-updates the other pages until you reload. Reloading also logs you out.
-
-`.env` holds the Supabase URL and anon key as `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`
-(read them with `import.meta.env`). Nothing uses them yet.

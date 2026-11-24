@@ -5,7 +5,6 @@ import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import './styles/theme.css';
-import './styles/page.css';
 
 import App from './App.vue';
 import router from './router';
