@@ -1,7 +1,10 @@
+from datetime import date
+
 from sqlmodel import SQLModel, Field
 
 class User(SQLModel, table=True):
     __tablename__ = "users"
+    pfp: bytes = Field(default=None, nullable=True) 
     user_id: int = Field(primary_key=True, max_digits=2) #max digits 2 as this is simply a proof of concept
     full_name: str = Field(min_length=1, max_length=50)
     tru_email: str = Field(unique=True, min_length=1, max_length=254)
@@ -25,7 +28,7 @@ class Rides(SQLModel, table=True):
     driver_id: int = Field(foreign_key="users.user_id")
     vehicle_id: int = Field(foreign_key="vehicles.vehicle_id")
     origin: str = Field(min_length=1, max_length=100)
-    destination: str = Field(min_length=1, max_length=100)
+    destination: date = Field(default=None, nullable=True)
     departure_time: str = Field(min_length=1, max_length=30)
     available_seats: int
     price_per_seat: float
@@ -45,14 +48,6 @@ class Payments(SQLModel, table=True):
     amount: float
     payment_status: str = Field(min_length=1, max_length=20)
     payment_method: str = Field(min_length=1, max_length=30)
-
-class Messages(SQLModel, table=True):
-    __tablename__ = "messages"
-    message_id: int = Field(primary_key=True)
-    sender_id: int = Field(foreign_key="users.user_id")
-    receiver_id: int = Field(foreign_key="users.user_id")
-    ride_id: int = Field(foreign_key="rides.ride_id")
-    message_text: str = Field(min_length=1, max_length=20)
 
 class Ratings(SQLModel, table=True):
     __tablename__ = "ratings"
