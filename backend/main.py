@@ -31,6 +31,10 @@ def get_user(tru_email: str, password: str) -> User:
     print(res)
     return res
 
+@app.get("/get_rides")
+def get_rides() -> list[Rides]:
+    return con.get_rides()
+
 
 
 

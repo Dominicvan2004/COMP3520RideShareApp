@@ -21,6 +21,12 @@ class db_connection():
             res = session.exec(statement)
 
             return(res.one())
+        
+    def get_rides(self) -> list[Rides]:
+        with Session(self.engine) as session:
+            statement = select(Rides)
+            res = session.exec(statement)
+            return res.all()
 
 
 
