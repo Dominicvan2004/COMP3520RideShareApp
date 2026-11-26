@@ -4,12 +4,15 @@ import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils';
 import LoginView from '@/views/LoginView.vue';
 import { logIn } from '@/api/backend';
 
-// Replace only logIn with a fake, so no request reaches the FastAPI backend.
-// describe() stays real, so the tests also check the message the page shows.
+// Replace logIn with a fake, so no request reaches the FastAPI backend.
 vi.mock('@/api/backend', async (importOriginal) => ({
   ...(await importOriginal()),
   logIn: vi.fn(),
 }));
+
+// Fake router, so the tests can check where a successful login goes.
+const push = vi.fn();
+vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }));
 
 function mountLogin() {
   return mount(LoginView, {
@@ -26,6 +29,7 @@ async function fillAndSubmit(wrapper, email, password) {
 describe('LoginView', () => {
   beforeEach(() => {
     vi.mocked(logIn).mockReset();
+    push.mockReset();
   });
 
   it('renders the email field, password field and Log in button', () => {
@@ -64,30 +68,40 @@ describe('LoginView', () => {
     expect(logIn).toHaveBeenCalledWith('sam@mytru.ca', 'secret1234');
   });
 
-  it('shows the success response from the backend', async () => {
-    vi.mocked(logIn).mockResolvedValue({ ok: true, status: 200, data: { full_name: 'Sam' } });
+  it('goes to the Explore page after a successful login', async () => {
+    vi.mocked(logIn).mockResolvedValue({ ok: true, status: 200, data: { full_name: 'Sam', password: 'secret1234' } });
     const wrapper = mountLogin();
 
     await fillAndSubmit(wrapper, 'sam@mytru.ca', 'secret1234');
     await flushPromises();
 
-    const status = wrapper.find('[role="status"]');
-    expect(status.text()).toContain('Success (200)');
-    expect(status.text()).toContain('Sam');
-    expect(status.classes()).toContain('ok');
+    expect(push).toHaveBeenCalledWith({ name: 'explore' });
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    // The backend's raw response (which includes the password) is never shown.
+    expect(wrapper.text()).not.toContain('secret1234');
   });
 
-  it('shows the failure response when the login is wrong', async () => {
+  it('shows an error and stays on the page when the login is wrong', async () => {
     vi.mocked(logIn).mockResolvedValue({ ok: false, status: 500, data: 'Internal Server Error' });
     const wrapper = mountLogin();
 
     await fillAndSubmit(wrapper, 'sam@mytru.ca', 'wrong');
     await flushPromises();
 
-    const status = wrapper.find('[role="status"]');
-    expect(status.text()).toBe('Failed (500): Internal Server Error');
-    expect(status.classes()).not.toContain('ok');
+    expect(wrapper.find('[role="alert"]').text()).toBe("That email and password don't match an account.");
+    expect(wrapper.text()).not.toContain('Internal Server Error');
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('says when the backend cannot be reached', async () => {
+    vi.mocked(logIn).mockResolvedValue({ ok: false, status: 0, data: 'Request failed (Failed to fetch).' });
+    const wrapper = mountLogin();
+
+    await fillAndSubmit(wrapper, 'sam@mytru.ca', 'secret1234');
+    await flushPromises();
+
+    expect(wrapper.find('[role="alert"]').text()).toContain("Couldn't reach the server");
+    expect(push).not.toHaveBeenCalled();
   });
 
   it('disables the button and shows "Logging in…" while waiting', async () => {

@@ -10,6 +10,22 @@ import users from '@/assets/create-account/users.svg';
 import userRound from '@/assets/create-account/user-round.svg';
 import phone from '@/assets/create-account/phone.svg';
 import check from '@/assets/create-account/check.svg';
+import bell from '@/assets/explore/bell.svg';
+import circleDot from '@/assets/explore/circle-dot.svg';
+import mapPin from '@/assets/explore/map-pin.svg';
+import arrowDownUp from '@/assets/explore/arrow-down-up.svg';
+import search from '@/assets/explore/search.svg';
+import calendarDays from '@/assets/explore/calendar-days.svg';
+import userRoundSmall from '@/assets/explore/user-round.svg';
+import sliders from '@/assets/explore/sliders-horizontal.svg';
+import tabExplore from '@/assets/tabs/explore.svg';
+import tabExploreActive from '@/assets/tabs/explore-active.svg';
+import tabBookings from '@/assets/tabs/bookings.svg';
+import tabBookingsActive from '@/assets/tabs/bookings-active.svg';
+import tabPostRide from '@/assets/tabs/post-ride.svg';
+import tabPostRideActive from '@/assets/tabs/post-ride-active.svg';
+import tabProfile from '@/assets/tabs/profile.svg';
+import tabProfileActive from '@/assets/tabs/profile-active.svg';
 
 export { default as loginPhoto } from '@/assets/login/destination-photo.png';
 export { default as createAccountPhoto } from '@/assets/create-account/destination-photo.jpg';
@@ -24,4 +40,20 @@ export const icons = {
   userRound,
   phone,
   check,
+  bell,
+  circleDot,
+  mapPin,
+  arrowDownUp,
+  search,
+  calendarDays,
+  userRoundSmall,
+  sliders,
+};
+
+// Bottom tab bar icons (grey when inactive, blue when active).
+export const tabIcons = {
+  explore: { idle: tabExplore, active: tabExploreActive },
+  bookings: { idle: tabBookings, active: tabBookingsActive },
+  postRide: { idle: tabPostRide, active: tabPostRideActive },
+  profile: { idle: tabProfile, active: tabProfileActive },
 };

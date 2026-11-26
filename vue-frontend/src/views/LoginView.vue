@@ -1,10 +1,11 @@
 <script setup>
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import FormField from '@/components/FormField.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { describe, logIn as requestLogIn } from '@/api/backend';
+import { logIn as requestLogIn } from '@/api/backend';
 import { icons, loginPhoto } from '@/theme';
 
 // Figma frame "Login" (1:584)
@@ -13,8 +14,8 @@ const email = ref('');
 const password = ref('');
 const showPassword = ref(false);
 const error = ref('');
-const result = ref(null); // last backend response, shown under the form
 const loading = ref(false);
+const router = useRouter();
 
 async function logIn() {
   if (!email.value.trim() || !password.value) {
@@ -23,9 +24,17 @@ async function logIn() {
   }
   error.value = '';
   loading.value = true;
-  // GET /login/{tru_email}/{password}. Nothing is stored: the response is only shown.
-  result.value = await requestLogIn(email.value.trim(), password.value);
+  // GET /login/{tru_email}/{password}. Nothing is stored yet: a match just opens Explore.
+  const result = await requestLogIn(email.value.trim(), password.value);
   loading.value = false;
+  if (result.ok) {
+    router.push({ name: 'explore' });
+  } else if (result.status === 0) {
+    error.value = "Couldn't reach the server. Check that the backend is running.";
+  } else {
+    // The backend answers a wrong email or password with a server error, not a 401.
+    error.value = 'That email and password don\'t match an account.';
+  }
 }
 </script>
 
@@ -73,7 +82,6 @@ async function logIn() {
           </template>
         </FormField>
         <p v-if="error" class="error" role="alert">{{ error }}</p>
-        <p v-if="result" class="result" :class="{ ok: result.ok }" role="status">{{ describe(result) }}</p>
         <button type="button" class="forgot">Forgot password?</button>
       </div>
 
@@ -150,18 +158,6 @@ async function logIn() {
   margin: 0;
   font-size: 12px;
   color: var(--status-cancelled-bg);
-}
-
-.result {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
-  word-break: break-word;
-  color: var(--status-cancelled-bg);
-}
-
-.result.ok {
-  color: var(--color-primary);
 }
 
 .forgot {
