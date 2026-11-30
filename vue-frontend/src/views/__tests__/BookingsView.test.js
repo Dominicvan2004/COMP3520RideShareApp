@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { mount, flushPromises, RouterLinkStub, enableAutoUnmount } from '@vue/test-utils';
 
 import BookingsView from '@/views/BookingsView.vue';
 import { cancelBooking, getBookings, getTrips } from '@/api/backend';
@@ -17,6 +17,9 @@ vi.mock('@/session', async () => {
   const { ref } = await import('vue');
   return { currentUser: ref(null) };
 });
+
+// Unmount each page after its test, so it doesn't react to the next test's session.
+enableAutoUnmount(afterEach);
 
 const PASSENGER = { user_id: 6, full_name: 'Jhon Pork', role: 'passenger' };
 const DRIVER = { user_id: 5, full_name: 'Lila Fry', role: 'driver' };

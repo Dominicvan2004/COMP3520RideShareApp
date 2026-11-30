@@ -19,7 +19,9 @@ import { formatPrice } from '@/utils/rides';
 // the photo, arrival time, meeting note, messaging and Get help (no data for them).
 
 const user = computed(() => currentUser.value ?? {});
-const isDriver = computed(() => (user.value.role || '').toLowerCase() === 'driver');
+// Fixed when the page loads, so the list and the view always match (trips for drivers,
+// bookings for passengers) even if the stored session changes while the page is open.
+const isDriver = ref((user.value.role || '').toLowerCase() === 'driver');
 
 const items = ref([]);
 const loading = ref(true);
