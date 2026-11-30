@@ -22,6 +22,15 @@ import carFront from '@/assets/profile/car-front.svg';
 import logOut from '@/assets/profile/log-out.svg';
 import camera from '@/assets/profile/camera.svg';
 import idCard from '@/assets/profile/id-card.svg';
+import clock from '@/assets/post-ride/clock.svg';
+import chevronDown from '@/assets/post-ride/chevron-down.svg';
+import info from '@/assets/post-ride/info.svg';
+import arrowUpRight from '@/assets/post-ride/arrow-up-right.svg';
+import pickup from '@/assets/post-ride/circle-dot.svg';
+import dropoff from '@/assets/post-ride/map-pin.svg';
+import calendar from '@/assets/post-ride/calendar.svg';
+import seats from '@/assets/post-ride/users.svg';
+import car from '@/assets/post-ride/car.svg';
 import tabExplore from '@/assets/tabs/explore.svg';
 import tabExploreActive from '@/assets/tabs/explore-active.svg';
 import tabBookings from '@/assets/tabs/bookings.svg';
@@ -56,6 +65,16 @@ export const icons = {
   logOut,
   camera,
   idCard,
+  // Post a ride form (grey field icons)
+  clock,
+  chevronDown,
+  info,
+  arrowUpRight,
+  pickup,
+  dropoff,
+  calendar,
+  seats,
+  car,
 };
 
 // Bottom tab bar icons (grey when inactive, blue when active).

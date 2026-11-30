@@ -8,6 +8,7 @@ const routes = [
   { path: '/login', name: 'login', component: LoginView, meta: { title: 'Log in' } },
   { path: '/create-account', name: 'create-account', component: () => import('@/views/CreateAccountView.vue'), meta: { title: 'Create account' } },
   { path: '/explore', name: 'explore', component: () => import('@/views/ExploreView.vue'), meta: { title: 'Explore' } },
+  { path: '/post-ride', name: 'post-ride', component: () => import('@/views/PostRideView.vue'), meta: { title: 'Post a ride', requiresAuth: true } },
   { path: '/profile', name: 'profile', component: () => import('@/views/ProfileView.vue'), meta: { title: 'Your profile', requiresAuth: true } },
   { path: '/:pathMatch(.*)*', redirect: '/login' },
 ];

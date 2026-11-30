@@ -47,6 +47,17 @@ export function updateProfile(userId, body) {
   return request(`/users/${userId}/profile`, { method: 'PUT', body: JSON.stringify(body) });
 }
 
+// POST /post_ride  body: { driver_id, origin, destination, departure_time, available_seats, price_per_seat }
+// departure_time is "YYYY-MM-DD HH:MM". The backend picks the driver's vehicle and returns the new ride.
+export function postRide(body) {
+  return request('/post_ride', { method: 'POST', body: JSON.stringify(body) });
+}
+
+// GET /get_rides  returns every ride
+export function getRides() {
+  return request('/get_rides');
+}
+
 // Profile picture, stored as bytes in users.pfp.
 export function profilePictureUrl(userId, version = '') {
   return `${API_URL}/users/${userId}/pfp${version ? `?v=${version}` : ''}`;

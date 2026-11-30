@@ -1,5 +1,6 @@
 import base64
 import binascii
+from datetime import datetime
 
 from fastapi import FastAPI, HTTPException, Response
 from sqlalchemy.exc import IntegrityError
@@ -32,9 +33,31 @@ def add_user(entry: UserCreate):
         raise HTTPException(status_code=409, detail="An account with that email already exists.")
     return user.model_dump(exclude={"pfp", "password"})
 
-@app.post("/post_ride")
-def add_ride(entry: Rides):
-    con.add(table=entry)
+# Post a ride. Only drivers with a vehicle can post; seats can't exceed the vehicle's capacity.
+# Returns the created ride (with its ride_id).
+@app.post("/post_ride", status_code=201)
+def add_ride(entry: RideCreate):
+    entry.origin = entry.origin.strip()
+    entry.destination = entry.destination.strip()
+    entry.departure_time = entry.departure_time.strip()
+    if not entry.origin or not entry.destination:
+        raise HTTPException(status_code=422, detail="Enter a pickup and a destination.")
+    try:
+        datetime.strptime(entry.departure_time, "%Y-%m-%d %H:%M")
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Departure time must look like YYYY-MM-DD HH:MM.")
+    driver = con.get_user(entry.driver_id)
+    if driver is None:
+        raise HTTPException(status_code=404, detail="User not found.")
+    if (driver.role or "").lower() != "driver":
+        raise HTTPException(status_code=403, detail="Only drivers can post rides.")
+    vehicle = con.get_vehicle(entry.driver_id)
+    if vehicle is None:
+        raise HTTPException(status_code=422, detail="Add your vehicle on your profile before posting a ride.")
+    if entry.available_seats > vehicle.seats_capacity:
+        raise HTTPException(status_code=422, detail=f"Your vehicle only has {vehicle.seats_capacity} seats.")
+    ride = con.add(table=Rides(vehicle_id=vehicle.vehicle_id, **entry.model_dump()))
+    return ride
 
 # pfp is left out: raw image bytes can't be sent as JSON (GET /users/{id}/pfp serves it).
 @app.get("/login/{tru_email}/{password}", response_model_exclude={"pfp"})

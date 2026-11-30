@@ -28,7 +28,7 @@ class Rides(SQLModel, table=True):
     driver_id: int = Field(foreign_key="users.user_id")
     vehicle_id: int = Field(foreign_key="vehicles.vehicle_id")
     origin: str = Field(min_length=1, max_length=100)
-    destination: date = Field(default=None, nullable=True)
+    destination: str = Field(min_length=1, max_length=100)
     departure_time: str = Field(min_length=1, max_length=30)
     available_seats: int
     price_per_seat: float
@@ -85,3 +85,13 @@ class ProfileUpdate(SQLModel):
 
 class ProfilePicture(SQLModel):
     image: str  # base64-encoded image bytes
+
+# Request body for POST /post_ride (Post a ride page). Not a table, so FastAPI checks the
+# limits. ride_id is assigned by SQLite and vehicle_id is looked up from the driver's vehicle.
+class RideCreate(SQLModel):
+    driver_id: int
+    origin: str = Field(min_length=1, max_length=100)
+    destination: str = Field(min_length=1, max_length=100)
+    departure_time: str = Field(min_length=1, max_length=30)  # "YYYY-MM-DD HH:MM", local time
+    available_seats: int = Field(ge=1, le=99)
+    price_per_seat: float = Field(ge=0)
