@@ -53,7 +53,8 @@ export function postRide(body) {
   return request('/post_ride', { method: 'POST', body: JSON.stringify(body) });
 }
 
-// GET /get_rides  returns every ride
+// GET /get_rides  returns every ride with seats_left, driver { user_id, full_name, has_pfp, rating }
+// and vehicle { make, model, year, seats_capacity }
 export function getRides() {
   return request('/get_rides');
 }

@@ -18,6 +18,8 @@ import search from '@/assets/explore/search.svg';
 import calendarDays from '@/assets/explore/calendar-days.svg';
 import userRoundSmall from '@/assets/explore/user-round.svg';
 import sliders from '@/assets/explore/sliders-horizontal.svg';
+import routeArrow from '@/assets/explore/route-arrow.svg';
+import seatsBadge from '@/assets/explore/seats-badge.svg';
 import carFront from '@/assets/profile/car-front.svg';
 import logOut from '@/assets/profile/log-out.svg';
 import camera from '@/assets/profile/camera.svg';
@@ -61,6 +63,8 @@ export const icons = {
   calendarDays,
   userRoundSmall,
   sliders,
+  routeArrow,
+  seatsBadge,
   carFront,
   logOut,
   camera,

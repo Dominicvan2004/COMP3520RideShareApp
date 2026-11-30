@@ -73,9 +73,12 @@ def get_user(tru_email: str, password: str) -> User:
     print(res)
     return res
 
+# All rides for the Explore page, soonest first. Each ride keeps its table fields and adds
+# seats_left (available_seats minus booked seats), driver {user_id, full_name, has_pfp, rating}
+# and vehicle {make, model, year, seats_capacity}.
 @app.get("/get_rides")
-def get_rides() -> list[Rides]:
-    return con.get_rides()
+def get_rides() -> list[dict]:
+    return con.get_ride_listings()
 
 
 # ---- Profile page ----

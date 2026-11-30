@@ -89,8 +89,6 @@ async function logIn() {
 
       <div class="actions">
         <PrimaryButton type="submit" :title="loading ? 'Logging in…' : 'Log in'" :icon="icons.arrowRight" :disabled="loading" />
-        <p class="divider-text">or continue with</p>
-        <PrimaryButton title="Continue with Google" variant="secondary" />
       </div>
 
       <p class="footer">
@@ -173,13 +171,6 @@ async function logIn() {
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.divider-text {
-  margin: 0;
-  font-size: 12px;
-  color: var(--color-muted);
-  text-align: center;
 }
 
 .footer {
