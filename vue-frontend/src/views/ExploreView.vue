@@ -1,12 +1,14 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import FilterChip from '@/components/FilterChip.vue';
 import RideCard from '@/components/RideCard.vue';
 import RideCardPlaceholder from '@/components/RideCardPlaceholder.vue';
 import SegmentedControl from '@/components/SegmentedControl.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { errorMessage, getRides } from '@/api/backend';
+import { bookRide, errorMessage, getBookings, getRides } from '@/api/backend';
+import { currentUser } from '@/session';
 import { icons } from '@/theme';
 import { filterRides, parseDeparture, toDateValue } from '@/utils/rides';
 
@@ -15,6 +17,8 @@ import { filterRides, parseDeparture, toDateValue } from '@/utils/rides';
 // Chips: date (any date until one is picked), passengers (rides with that many free
 // seats) and Filters (sort by soonest or cheapest, and a max price per seat).
 // Rides that already left or are full are hidden.
+// Passengers can book a ride from its card (POST /book_ride) for the number of
+// passengers picked in the chip; it then shows in the Bookings tab. Drivers can't book.
 
 const MAX_PASSENGERS = 4;
 const PLACEHOLDER_CARDS = 2;
@@ -48,6 +52,42 @@ async function load() {
 }
 
 onMounted(load);
+onMounted(loadBooked);
+
+const router = useRouter();
+const isPassenger = computed(() => (currentUser.value?.role || '').toLowerCase() === 'passenger');
+const bookedRideIds = ref(new Set()); // rides this passenger already has a booking on
+const bookingRideId = ref(null);
+const bookErrors = ref({}); // ride_id -> message
+
+// Marks the rides the passenger already booked, so their cards say "Booked".
+async function loadBooked() {
+  if (!currentUser.value || !isPassenger.value) return;
+  const result = await getBookings(currentUser.value.user_id);
+  if (result.ok && Array.isArray(result.data)) {
+    bookedRideIds.value = new Set(
+      result.data.filter((b) => (b.booking_status || '').toLowerCase() !== 'cancelled').map((b) => b.ride_id),
+    );
+  }
+}
+
+const seatsWord = computed(() => (passengers.value === 1 ? '1 seat' : `${passengers.value} seats`));
+
+async function book(ride) {
+  if (!currentUser.value) {
+    router.push({ name: 'login' });
+    return;
+  }
+  bookingRideId.value = ride.ride_id;
+  bookErrors.value = { ...bookErrors.value, [ride.ride_id]: '' };
+  const result = await bookRide({ ride_id: ride.ride_id, passenger_id: currentUser.value.user_id, seats_booked: passengers.value });
+  bookingRideId.value = null;
+  if (result.ok) {
+    bookedRideIds.value = new Set([...bookedRideIds.value, ride.ride_id]);
+  } else {
+    bookErrors.value = { ...bookErrors.value, [ride.ride_id]: errorMessage(result, "Couldn't book this ride.") };
+  }
+}
 
 const maxPriceNumber = computed(() => {
   const n = maxPrice.value === '' || maxPrice.value === null ? NaN : Number(maxPrice.value);
@@ -198,7 +238,20 @@ function search() {
         </div>
 
         <div v-else class="ride-list">
-          <RideCard v-for="ride in results" :key="ride.ride_id" :ride="ride" />
+          <RideCard v-for="ride in results" :key="ride.ride_id" :ride="ride">
+            <template v-if="isPassenger || !currentUser" #actions>
+              <template v-if="bookedRideIds.has(ride.ride_id)">
+                <span class="booked">Booked</span>
+                <RouterLink :to="{ name: 'bookings' }" class="card-link">View in Bookings</RouterLink>
+              </template>
+              <template v-else>
+                <p v-if="bookErrors[ride.ride_id]" class="book-error" role="alert">{{ bookErrors[ride.ride_id] }}</p>
+                <button type="button" class="book" :disabled="bookingRideId === ride.ride_id" @click="book(ride)">
+                  {{ bookingRideId === ride.ride_id ? 'Booking…' : `Book ${seatsWord}` }}
+                </button>
+              </template>
+            </template>
+          </RideCard>
         </div>
       </section>
     </div>
@@ -464,6 +517,44 @@ function search() {
   font-size: 13px;
   color: var(--color-primary);
   text-decoration: underline;
+}
+
+.book {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: 14px;
+  font-weight: var(--weight-semibold);
+}
+
+.book:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.booked {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--status-confirmed-bg);
+  color: var(--status-confirmed-text);
+  font-size: 12px;
+  font-weight: var(--weight-semibold);
+}
+
+.card-link {
+  font-size: 13px;
+  font-weight: var(--weight-semibold);
+  color: var(--color-link);
+}
+
+.book-error {
+  width: 100%;
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-danger);
 }
 
 /* Desktop: search on the left (sticky), rides in a grid on the right. */

@@ -6,7 +6,7 @@ import { tabIcons } from '@/theme';
 // into a top navigation bar. Tabs without a page yet are shown but disabled.
 const tabs = [
   { key: 'explore', label: 'Explore', to: { name: 'explore' }, icons: tabIcons.explore },
-  { key: 'bookings', label: 'Bookings', to: null, icons: tabIcons.bookings },
+  { key: 'bookings', label: 'Bookings', to: { name: 'bookings' }, icons: tabIcons.bookings },
   { key: 'post-ride', label: 'Post a ride', to: { name: 'post-ride' }, icons: tabIcons.postRide },
   { key: 'profile', label: 'Profile', to: { name: 'profile' }, icons: tabIcons.profile },
 ];

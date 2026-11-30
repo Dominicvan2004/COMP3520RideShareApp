@@ -9,7 +9,8 @@ import { formatDeparture, formatPrice, splitPlace } from '@/utils/rides';
 // { ride_id, origin, destination, departure_time, price_per_seat, seats_left,
 //   driver: { user_id, full_name, has_pfp, rating }, vehicle: { make, model, ... } }
 // Rides have no photo, so the top band is a colour block. There's no arrival time
-// column, so only the departure time is shown.
+// column, so only the departure time is shown. Explore puts the Book button in the
+// "actions" slot.
 const props = defineProps({
   ride: { type: Object, required: true },
 });
@@ -79,11 +80,22 @@ const showPfp = computed(() => driver.value.has_pfp && !pfpBroken.value);
         </p>
         <p v-if="vehicle" class="vehicle">{{ vehicle }}</p>
       </div>
+      <div v-if="$slots.actions" class="actions">
+        <slot name="actions" />
+      </div>
     </div>
   </article>
 </template>
 
 <style scoped>
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
 .card {
   display: flex;
   flex-direction: column;

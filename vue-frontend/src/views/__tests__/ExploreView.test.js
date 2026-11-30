@@ -2,12 +2,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils';
 
 import ExploreView from '@/views/ExploreView.vue';
-import { getRides } from '@/api/backend';
+import { bookRide, getBookings, getRides } from '@/api/backend';
+import { currentUser } from '@/session';
 
 // Replace getRides with a fake, so no request reaches the FastAPI backend.
 vi.mock('@/api/backend', async (importOriginal) => ({
   ...(await importOriginal()),
   getRides: vi.fn(),
+  getBookings: vi.fn(),
+  bookRide: vi.fn(),
 }));
 
 // Fake login session.
@@ -58,6 +61,8 @@ describe('ExploreView', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(getRides).mockResolvedValue(ok([KAMLOOPS, TRU, PAST, FULL]));
+    vi.mocked(getBookings).mockResolvedValue(ok([]));
+    currentUser.value = { user_id: 3, full_name: 'Sam Lee' };
   });
 
   it('shows posted rides with their driver, vehicle, price and seats', async () => {
@@ -160,5 +165,64 @@ describe('ExploreView', () => {
     await wrapper.findAll('button').find((b) => b.text() === 'Try again').trigger('click');
     await flushPromises();
     expect(shownOrigins(wrapper)).toEqual(['Aberdeen', 'Kamloops']);
+  });
+
+  describe('booking', () => {
+    function bookButton(card) {
+      return card.findAll('button').find((b) => b.text().startsWith('Book'));
+    }
+
+    it('lets a passenger book a ride for the chosen number of passengers', async () => {
+      currentUser.value = { user_id: 6, full_name: 'Jhon Pork', role: 'passenger' };
+      vi.mocked(bookRide).mockResolvedValue({ ok: true, status: 201, data: { booking_id: 9 } });
+      const wrapper = await mountExplore();
+
+      await wrapper.findAll('button').find((b) => b.text() === '1 passenger').trigger('click');
+      const card = wrapper.findAll('article')[0]; // Aberdeen, 2 seats left
+      expect(bookButton(card).text()).toBe('Book 2 seats');
+      await bookButton(card).trigger('click');
+      await flushPromises();
+
+      expect(bookRide).toHaveBeenCalledWith({ ride_id: 2, passenger_id: 6, seats_booked: 2 });
+      expect(card.text()).toContain('Booked');
+      expect(card.text()).toContain('View in Bookings');
+    });
+
+    it('marks rides the passenger already booked', async () => {
+      currentUser.value = { user_id: 6, full_name: 'Jhon Pork', role: 'passenger' };
+      vi.mocked(getBookings).mockResolvedValue(ok([
+        { booking_id: 1, ride_id: 1, booking_status: 'confirmed' },
+        { booking_id: 2, ride_id: 2, booking_status: 'cancelled' },
+      ]));
+      const wrapper = await mountExplore();
+
+      expect(getBookings).toHaveBeenCalledWith(6);
+      const [aberdeen, kamloops] = wrapper.findAll('article');
+      expect(kamloops.text()).toContain('Booked');
+      expect(bookButton(kamloops)).toBeUndefined();
+      expect(bookButton(aberdeen).text()).toBe('Book 1 seat');
+    });
+
+    it('shows the reason when a booking fails', async () => {
+      currentUser.value = { user_id: 6, full_name: 'Jhon Pork', role: 'passenger' };
+      vi.mocked(bookRide).mockResolvedValue({ ok: false, status: 409, data: { detail: 'This ride is full.' } });
+      const wrapper = await mountExplore();
+
+      const card = wrapper.findAll('article')[0];
+      await bookButton(card).trigger('click');
+      await flushPromises();
+
+      expect(card.find('[role="alert"]').text()).toBe('This ride is full.');
+      expect(bookButton(card)).toBeDefined();
+    });
+
+    it("doesn't offer booking to drivers", async () => {
+      currentUser.value = { user_id: 4, full_name: 'Max Verstappen', role: 'driver' };
+      const wrapper = await mountExplore();
+
+      expect(wrapper.findAll('article')).toHaveLength(2);
+      expect(wrapper.findAll('button').some((b) => b.text().startsWith('Book'))).toBe(false);
+      expect(getBookings).not.toHaveBeenCalled();
+    });
   });
 });

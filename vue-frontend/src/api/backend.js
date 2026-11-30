@@ -59,6 +59,29 @@ export function getRides() {
   return request('/get_rides');
 }
 
+// POST /book_ride  body: { ride_id, passenger_id, seats_booked }. Passengers only.
+// Returns the new booking (booking_status "confirmed").
+export function bookRide({ ride_id, passenger_id, seats_booked }) {
+  return request('/book_ride', { method: 'POST', body: JSON.stringify({ ride_id, passenger_id, seats_booked }) });
+}
+
+// GET /users/{id}/bookings  returns the passenger's bookings:
+// { booking_id, ride_id, passenger_id, seats_booked, booking_status, ride } (ride = one /get_rides item)
+export function getBookings(userId) {
+  return request(`/users/${userId}/bookings`);
+}
+
+// GET /users/{id}/trips  returns the rides a driver posted: /get_rides items plus
+// seats_booked and passengers [{ booking_id, full_name, seats_booked }]
+export function getTrips(userId) {
+  return request(`/users/${userId}/trips`);
+}
+
+// POST /bookings/{id}/cancel  body: { passenger_id }. Sets booking_status to "cancelled".
+export function cancelBooking(bookingId, passengerId) {
+  return request(`/bookings/${bookingId}/cancel`, { method: 'POST', body: JSON.stringify({ passenger_id: passengerId }) });
+}
+
 // Profile picture, stored as bytes in users.pfp.
 export function profilePictureUrl(userId, version = '') {
   return `${API_URL}/users/${userId}/pfp${version ? `?v=${version}` : ''}`;

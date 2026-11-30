@@ -95,3 +95,13 @@ class RideCreate(SQLModel):
     departure_time: str = Field(min_length=1, max_length=30)  # "YYYY-MM-DD HH:MM", local time
     available_seats: int = Field(ge=1, le=99)
     price_per_seat: float = Field(ge=0)
+
+# Request bodies for the Bookings page (not database tables). booking_id is assigned by
+# SQLite and booking_status starts as "confirmed".
+class BookingCreate(SQLModel):
+    ride_id: int
+    passenger_id: int
+    seats_booked: int = Field(ge=1, le=99)
+
+class BookingCancel(SQLModel):
+    passenger_id: int  # only the passenger who made the booking can cancel it

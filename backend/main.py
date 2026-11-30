@@ -81,6 +81,77 @@ def get_rides() -> list[dict]:
     return con.get_ride_listings()
 
 
+# ---- Bookings page ----
+
+def departed(ride: Rides) -> bool:
+    try:
+        return datetime.strptime(ride.departure_time, "%Y-%m-%d %H:%M") < datetime.now()
+    except ValueError:
+        return False
+
+
+# Book seats on a ride (Book button on Explore). Only passengers can book, like only
+# drivers can post. Returns 201 + the booking, status "confirmed".
+@app.post("/book_ride", status_code=201)
+def book_ride(entry: BookingCreate):
+    passenger = con.get_user(entry.passenger_id)
+    if passenger is None:
+        raise HTTPException(status_code=404, detail="User not found.")
+    if (passenger.role or "").lower() != "passenger":
+        raise HTTPException(status_code=403, detail="Only passengers can book rides.")
+    ride = con.get_ride(entry.ride_id)
+    if ride is None:
+        raise HTTPException(status_code=404, detail="Ride not found.")
+    if ride.driver_id == entry.passenger_id:
+        raise HTTPException(status_code=403, detail="You can't book your own ride.")
+    if departed(ride):
+        raise HTTPException(status_code=422, detail="This ride has already left.")
+    if con.get_active_booking(entry.ride_id, entry.passenger_id) is not None:
+        raise HTTPException(status_code=409, detail="You've already booked this ride.")
+    left = con.seats_left(ride)
+    if entry.seats_booked > left:
+        raise HTTPException(
+            status_code=409,
+            detail="This ride is full." if left == 0 else f"Only {left} seat{'' if left == 1 else 's'} left on this ride.",
+        )
+    booking = con.add(table=Bookings(booking_status="confirmed", **entry.model_dump()))
+    return booking
+
+
+# A passenger's bookings, soonest ride first. Each booking has its table fields plus
+# ride (the same shape as one /get_rides item).
+@app.get("/users/{user_id}/bookings")
+def get_bookings(user_id: int) -> list[dict]:
+    if con.get_user(user_id) is None:
+        raise HTTPException(status_code=404, detail="User not found.")
+    return con.get_passenger_bookings(user_id)
+
+
+# A driver's posted rides, soonest first: each /get_rides item plus seats_booked and
+# passengers [{booking_id, full_name, seats_booked}].
+@app.get("/users/{user_id}/trips")
+def get_trips(user_id: int) -> list[dict]:
+    if con.get_user(user_id) is None:
+        raise HTTPException(status_code=404, detail="User not found.")
+    return con.get_driver_trips(user_id)
+
+
+# Cancel a booking (sets booking_status to "cancelled", so its seats free up).
+@app.post("/bookings/{booking_id}/cancel")
+def cancel_booking(booking_id: int, body: BookingCancel):
+    booking = con.get_booking(booking_id)
+    if booking is None:
+        raise HTTPException(status_code=404, detail="Booking not found.")
+    if booking.passenger_id != body.passenger_id:
+        raise HTTPException(status_code=403, detail="You can only cancel your own bookings.")
+    if booking.booking_status.lower() == "cancelled":
+        return booking
+    ride = con.get_ride(booking.ride_id)
+    if ride is not None and departed(ride):
+        raise HTTPException(status_code=422, detail="This ride has already left.")
+    return con.set_booking_status(booking_id, "cancelled")
+
+
 # ---- Profile page ----
 
 MAX_PFP_BYTES = 2_000_000
