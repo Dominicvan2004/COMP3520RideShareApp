@@ -4,10 +4,7 @@ import { computed } from 'vue';
 import { icons } from '@/theme';
 import { formatDeparture, splitPlace } from '@/utils/rides';
 
-// Booking card from the Figma "Your bookings" / "Your trips" screens (1:222, 1:645),
-// with only what the database has: no destination photo (rides have none), no arrival
-// time, no meeting note and no messaging. The bottom part (driver or passengers) and
-// any buttons come in through the default and "actions" slots.
+// Booking card (Figma 1:222, 1:645) showing only database fields, bottom part and buttons via slots
 const props = defineProps({
   ride: { type: Object, required: true }, // a /get_rides item
   status: { type: String, required: true }, // confirmed | cancelled | completed

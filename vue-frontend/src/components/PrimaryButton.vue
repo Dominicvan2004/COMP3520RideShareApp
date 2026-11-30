@@ -1,5 +1,5 @@
 <script setup>
-// Full-width 54px button from the Figma. variant: 'primary' (blue) or 'secondary' (dark surface).
+// Full-width 54px button from the Figma. variant: 'primary' (blue) or 'secondary' (dark surface)
 defineProps({
   title: { type: String, required: true },
   icon: { type: String, default: null },

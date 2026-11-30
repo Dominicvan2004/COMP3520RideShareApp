@@ -9,11 +9,7 @@ import { errorMessage, getProfile, postRide } from '@/api/backend';
 import { currentUser, logOut, setCurrentUser } from '@/session';
 import { icons } from '@/theme';
 
-// Figma frame "Post a ride" (1:125). The fields follow the rides table rather than the
-// Figma: origin, destination, departure_time (date + time sent as "YYYY-MM-DD HH:MM"),
-// available_seats and price_per_seat. driver_id is the logged-in user and the backend
-// uses the driver's vehicle. The Figma's "Note to passengers" has no column, so it's left out.
-// Only drivers with a vehicle (added on the Profile page) can post.
+// Post a ride (Figma 1:125) with fields from the rides table, drivers with a vehicle only
 
 const MAX_PLACE = 100; // rides.origin / rides.destination are VARCHAR(100)
 
@@ -44,7 +40,7 @@ function toDateValue(d) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-// Defaults: today, at the next full hour.
+// Defaults: today, at the next full hour
 function defaultDeparture() {
   const d = new Date();
   d.setHours(d.getHours() + 1, 0, 0, 0);
@@ -358,13 +354,13 @@ const postedWhen = computed(() => {
   color: var(--color-muted);
 }
 
-/* The calendar/clock pickers stay clickable but the field's own icon replaces the browser's. */
+/* The calendar/clock pickers stay clickable but the field's own icon replaces the browser's */
 .input-text::-webkit-calendar-picker-indicator {
   opacity: 0;
   cursor: pointer;
 }
 
-/* No spinner arrows on the price field. */
+/* No spinner arrows on the price field */
 .input-text[type='number'] {
   -moz-appearance: textfield;
   appearance: textfield;

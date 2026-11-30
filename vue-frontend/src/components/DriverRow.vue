@@ -3,8 +3,7 @@ import { computed, ref } from 'vue';
 
 import { profilePictureUrl } from '@/api/backend';
 
-// Driver line on a booking card: picture (or initials), name · rating, and the vehicle
-// underneath, from a /get_rides item's driver and vehicle.
+// Driver line on a booking card: picture or initials, name, rating and vehicle
 const props = defineProps({
   driver: { type: Object, required: true }, // { user_id, full_name, has_pfp, rating }
   vehicle: { type: Object, default: null }, // { make, model, year }

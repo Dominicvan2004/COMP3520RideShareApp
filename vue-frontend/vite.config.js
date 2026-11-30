@@ -11,8 +11,7 @@ export default defineConfig(({ mode }) => {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },
-    // The browser calls /api/... on the Vite dev server, which forwards it to the
-    // FastAPI backend. Same origin for the browser, so the backend needs no CORS setup.
+    // Forwards /api/... to the FastAPI backend, so the backend needs no CORS setup
     server: {
       proxy: {
         '/api': {

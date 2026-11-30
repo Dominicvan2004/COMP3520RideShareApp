@@ -1,5 +1,4 @@
-// Turns a picked image file into a small square JPEG (center crop) and returns it
-// as base64, ready to send to PUT /users/{id}/pfp. Keeps the database small.
+// Turns a picked image into a small square base64 JPEG for PUT /users/{id}/pfp
 const SIZE = 320;
 
 export function fileToSquareJpegBase64(file) {

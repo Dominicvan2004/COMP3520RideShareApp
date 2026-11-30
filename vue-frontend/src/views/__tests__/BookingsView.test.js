@@ -5,7 +5,7 @@ import BookingsView from '@/views/BookingsView.vue';
 import { cancelBooking, getBookings, getTrips } from '@/api/backend';
 import { currentUser } from '@/session';
 
-// Fake API calls, so no request reaches the FastAPI backend.
+// Fake API calls, so no request reaches the FastAPI backend
 vi.mock('@/api/backend', async (importOriginal) => ({
   ...(await importOriginal()),
   getBookings: vi.fn(),
@@ -18,13 +18,13 @@ vi.mock('@/session', async () => {
   return { currentUser: ref(null) };
 });
 
-// Unmount each page after its test, so it doesn't react to the next test's session.
+// Unmount each page after its test, so it doesn't react to the next test's session
 enableAutoUnmount(afterEach);
 
 const PASSENGER = { user_id: 6, full_name: 'Jhon Pork', role: 'passenger' };
 const DRIVER = { user_id: 5, full_name: 'Lila Fry', role: 'driver' };
 
-// A ride as GET /get_rides returns it.
+// A ride as GET /get_rides returns it
 function ride(id, fields = {}) {
   return {
     ride_id: id,
@@ -96,7 +96,7 @@ describe('BookingsView (passenger)', () => {
     expect(card.text()).toContain('Lila Fry · ★ 4.9');
     expect(card.text()).toContain('Toyota Prius 2019');
 
-    // Dropped from the Figma: no photo, passenger switch, messaging or help link.
+    // Dropped from the Figma: no photo, passenger switch, messaging or help link
     expect(card.find('.band').exists()).toBe(false);
     expect(wrapper.text()).not.toContain('Are you a passenger');
     expect(wrapper.text()).not.toContain('Message');

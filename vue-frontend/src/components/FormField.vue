@@ -1,8 +1,7 @@
 <script setup>
 import { useId } from 'vue';
 
-// Labelled input with a leading icon. Extra attributes (type, placeholder,
-// autocomplete...) go to the <input>. Use the #trailing slot for a button on the right.
+// Labelled input with a leading icon, extra attributes go to the <input>, #trailing slot for a right button
 defineOptions({ inheritAttrs: false });
 defineProps({
   label: { type: String, required: true },

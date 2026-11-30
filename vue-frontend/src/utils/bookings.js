@@ -1,8 +1,8 @@
 import { parseDeparture } from '@/utils/rides';
 
-// Helpers for the Bookings page (GET /users/{id}/bookings and /users/{id}/trips).
+// Helpers for the Bookings page
 
-// A ride is past once its departure time has gone by.
+// A ride is past once its departure time has gone by
 export function hasDeparted(ride, now = new Date()) {
   const departs = parseDeparture(ride?.departure_time);
   return !!departs && departs < now;
@@ -12,15 +12,13 @@ export function isCancelled(booking) {
   return (booking.booking_status || '').toLowerCase() === 'cancelled';
 }
 
-// The badge on a card: cancelled bookings say so, rides that left are "completed",
-// the rest are "confirmed" (the only other status the backend sets).
+// Card badge: cancelled, completed (ride left) or confirmed
 export function bookingStatus(booking, now = new Date()) {
   if (isCancelled(booking)) return 'cancelled';
   return hasDeparted(booking.ride, now) ? 'completed' : 'confirmed';
 }
 
-// Upcoming: not cancelled and not departed, soonest first.
-// Past: departed or cancelled, most recent first.
+// Upcoming (soonest first) and past or cancelled (most recent first) bookings
 export function splitBookings(bookings, now = new Date()) {
   const upcoming = [];
   const past = [];
@@ -34,7 +32,7 @@ export function splitBookings(bookings, now = new Date()) {
   return { upcoming, past };
 }
 
-// Same split for a driver's trips (rides have no status, only a departure time).
+// Same split for a driver's trips, by departure time only
 export function splitTrips(trips, now = new Date()) {
   const byTime = (a, b) => a.departure_time.localeCompare(b.departure_time);
   return {

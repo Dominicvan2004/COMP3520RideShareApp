@@ -1,7 +1,6 @@
 import { ref } from 'vue';
 
-// The logged-in user, kept in localStorage so a page refresh keeps you signed in.
-// Only the user's public fields are stored: never the password or picture bytes.
+// The logged-in user's public fields, kept in localStorage so a refresh keeps you signed in
 const KEY = 'tru-rideshare-user';
 
 function load() {

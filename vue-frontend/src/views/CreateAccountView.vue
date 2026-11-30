@@ -29,7 +29,7 @@ const serverError = ref(''); // why the backend refused the signup, e.g. the ema
 const loading = ref(false);
 const router = useRouter();
 
-// The backend stores 10 or 11 digits, so "+1 (250) 555-0100" is sent as 12505550100.
+// The backend stores 10 or 11 digits, so "+1 (250) 555-0100" is sent as 12505550100
 const phoneDigits = computed(() => phone.value.replace(/\D/g, ''));
 const passwordOk = computed(() => password.value.length >= 8 && password.value.length <= 15 && /\d/.test(password.value));
 const errors = computed(() => {
@@ -48,7 +48,7 @@ async function submit() {
   serverError.value = '';
   if (errors.value.length) return;
   loading.value = true;
-  // POST /add creates the user and returns it, so they're logged in straight away.
+  // POST /add creates the user and returns it, so they're logged in straight away
   const result = await signUp({
     full_name: fullName.value.trim(),
     tru_email: email.value.trim(),

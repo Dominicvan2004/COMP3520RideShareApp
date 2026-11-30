@@ -1,7 +1,4 @@
-// Calls to the FastAPI backend (backend/main.py). No auth, sessions or tokens here:
-// each function sends one request and returns { ok, status, data }.
-// Requests go to /api on the Vite dev server, which forwards them to the backend
-// at VITE_API_URL (see vite.config.js), so the backend needs no CORS setup.
+// Calls to the FastAPI backend through the Vite /api proxy, each returns { ok, status, data }
 const API_URL = '/api';
 
 async function request(path, options = {}) {
@@ -41,48 +38,42 @@ export function getProfile(userId) {
   return request(`/users/${userId}/profile`);
 }
 
-// PUT /users/{id}/profile  body: { tru_email, phone_number, role, vehicle? }
-// vehicle: { make, model, year, license_plate, seats_capacity }, required for drivers.
+// PUT /users/{id}/profile  body: { tru_email, phone_number, role, vehicle? } (vehicle required for drivers)
 export function updateProfile(userId, body) {
   return request(`/users/${userId}/profile`, { method: 'PUT', body: JSON.stringify(body) });
 }
 
 // POST /post_ride  body: { driver_id, origin, destination, departure_time, available_seats, price_per_seat }
-// departure_time is "YYYY-MM-DD HH:MM". The backend picks the driver's vehicle and returns the new ride.
 export function postRide(body) {
   return request('/post_ride', { method: 'POST', body: JSON.stringify(body) });
 }
 
-// GET /get_rides  returns every ride with seats_left, driver { user_id, full_name, has_pfp, rating }
-// and vehicle { make, model, year, seats_capacity }
+// GET /get_rides  returns every ride with seats_left, driver and vehicle
 export function getRides() {
   return request('/get_rides');
 }
 
-// POST /book_ride  body: { ride_id, passenger_id, seats_booked }. Passengers only.
-// Returns the new booking (booking_status "confirmed").
+// POST /book_ride  body: { ride_id, passenger_id, seats_booked } (passengers only)
 export function bookRide({ ride_id, passenger_id, seats_booked }) {
   return request('/book_ride', { method: 'POST', body: JSON.stringify({ ride_id, passenger_id, seats_booked }) });
 }
 
-// GET /users/{id}/bookings  returns the passenger's bookings:
-// { booking_id, ride_id, passenger_id, seats_booked, booking_status, ride } (ride = one /get_rides item)
+// GET /users/{id}/bookings  returns the passenger's bookings, each with its ride
 export function getBookings(userId) {
   return request(`/users/${userId}/bookings`);
 }
 
-// GET /users/{id}/trips  returns the rides a driver posted: /get_rides items plus
-// seats_booked and passengers [{ booking_id, full_name, seats_booked }]
+// GET /users/{id}/trips  returns the driver's rides with seats_booked and passengers
 export function getTrips(userId) {
   return request(`/users/${userId}/trips`);
 }
 
-// POST /bookings/{id}/cancel  body: { passenger_id }. Sets booking_status to "cancelled".
+// POST /bookings/{id}/cancel  body: { passenger_id }
 export function cancelBooking(bookingId, passengerId) {
   return request(`/bookings/${bookingId}/cancel`, { method: 'POST', body: JSON.stringify({ passenger_id: passengerId }) });
 }
 
-// Profile picture, stored as bytes in users.pfp.
+// Profile picture, stored as bytes in users.pfp
 export function profilePictureUrl(userId, version = '') {
   return `${API_URL}/users/${userId}/pfp${version ? `?v=${version}` : ''}`;
 }
@@ -97,7 +88,7 @@ export function removeProfilePicture(userId) {
   return request(`/users/${userId}/pfp`, { method: 'DELETE' });
 }
 
-// The backend's error message ({ detail }) when there is one, otherwise the fallback.
+// The backend's error message ({ detail }) when there is one, otherwise the fallback
 export function errorMessage({ status, data }, fallback) {
   if (status === 0) return "Couldn't reach the server. Check that the backend is running.";
   const detail = data && data.detail;
@@ -106,7 +97,7 @@ export function errorMessage({ status, data }, fallback) {
   return fallback;
 }
 
-// Turns a result into one line to show on the page.
+// Turns a result into one line to show on the page
 export function describe({ ok, status, data }) {
   const body = typeof data === 'string' ? data : JSON.stringify(data);
   return `${ok ? 'Success' : 'Failed'}${status ? ` (${status})` : ''}: ${body || 'no response body'}`;

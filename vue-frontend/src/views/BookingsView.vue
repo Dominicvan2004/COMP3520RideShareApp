@@ -12,15 +12,10 @@ import { currentUser } from '@/session';
 import { bookingStatus, hasDeparted, seatsText, splitBookings, splitTrips } from '@/utils/bookings';
 import { formatPrice } from '@/utils/rides';
 
-// Bookings tab. Passengers see "Your bookings" (Figma 1:222): the rides they booked
-// (GET /users/{id}/bookings). Drivers see "Your trips" (Figma 1:645): the rides they
-// posted and who booked them (GET /users/{id}/trips). Which one shows follows the
-// account's role, so the Figma's "Are you a passenger?" switch is left out, as are
-// the photo, arrival time, meeting note, messaging and Get help (no data for them).
+// Bookings tab: passengers see their bookings (Figma 1:222), drivers see their trips (1:645)
 
 const user = computed(() => currentUser.value ?? {});
-// Fixed when the page loads, so the list and the view always match (trips for drivers,
-// bookings for passengers) even if the stored session changes while the page is open.
+// Fixed when the page loads, so the list always matches the view
 const isDriver = ref((user.value.role || '').toLowerCase() === 'driver');
 
 const items = ref([]);

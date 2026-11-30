@@ -25,7 +25,7 @@ async function logIn() {
   }
   error.value = '';
   loading.value = true;
-  // GET /login/{tru_email}/{password}. A match is remembered as the logged-in user.
+  // GET /login/{tru_email}/{password}. A match is remembered as the logged-in user
   const result = await requestLogIn(email.value.trim(), password.value);
   loading.value = false;
   if (result.ok) {
@@ -34,7 +34,7 @@ async function logIn() {
   } else if (result.status === 0) {
     error.value = "Couldn't reach the server. Check that the backend is running.";
   } else {
-    // The backend answers a wrong email or password with a server error, not a 401.
+    // The backend answers a wrong email or password with a server error, not a 401
     error.value = 'That email and password don\'t match an account.';
   }
 }

@@ -4,14 +4,14 @@ import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils';
 import PostRideView from '@/views/PostRideView.vue';
 import { getProfile, postRide } from '@/api/backend';
 
-// Replace the backend calls with fakes, so no request reaches the FastAPI backend.
+// Replace the backend calls with fakes, so no request reaches the FastAPI backend
 vi.mock('@/api/backend', async (importOriginal) => ({
   ...(await importOriginal()),
   getProfile: vi.fn(),
   postRide: vi.fn(),
 }));
 
-// Fake login session: user 5 is logged in.
+// Fake login session: user 5 is logged in
 vi.mock('@/session', async () => {
   const { ref } = await import('vue');
   return { currentUser: ref({ user_id: 5 }), setCurrentUser: vi.fn(), logOut: vi.fn() };
@@ -33,7 +33,7 @@ async function mountPage() {
   return wrapper;
 }
 
-// Fills every field with valid values (a date far in the future so it never counts as past).
+// Fills every field with valid values (a date far in the future so it never counts as past)
 async function fillForm(wrapper, { seats = '2', price = '6' } = {}) {
   await wrapper.find('#origin').setValue('Old Main, Campus Dr');
   await wrapper.find('#destination').setValue('Curling center, Seymour St');

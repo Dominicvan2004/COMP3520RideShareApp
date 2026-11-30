@@ -4,13 +4,13 @@ import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils';
 import LoginView from '@/views/LoginView.vue';
 import { logIn } from '@/api/backend';
 
-// Replace logIn with a fake, so no request reaches the FastAPI backend.
+// Replace logIn with a fake, so no request reaches the FastAPI backend
 vi.mock('@/api/backend', async (importOriginal) => ({
   ...(await importOriginal()),
   logIn: vi.fn(),
 }));
 
-// Fake router, so the tests can check where a successful login goes.
+// Fake router, so the tests can check where a successful login goes
 const push = vi.fn();
 vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }));
 
@@ -77,7 +77,7 @@ describe('LoginView', () => {
 
     expect(push).toHaveBeenCalledWith({ name: 'explore' });
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
-    // The backend's raw response (which includes the password) is never shown.
+    // The backend's raw response (which includes the password) is never shown
     expect(wrapper.text()).not.toContain('secret1234');
   });
 

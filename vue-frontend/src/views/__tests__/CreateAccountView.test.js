@@ -5,16 +5,16 @@ import CreateAccountView from '@/views/CreateAccountView.vue';
 import { signUp } from '@/api/backend';
 import { setCurrentUser } from '@/session';
 
-// Replace signUp with a fake, so no request reaches the FastAPI backend.
+// Replace signUp with a fake, so no request reaches the FastAPI backend
 vi.mock('@/api/backend', async (importOriginal) => ({
   ...(await importOriginal()),
   signUp: vi.fn(),
 }));
 
-// Fake login session, so the tests can check who gets logged in.
+// Fake login session, so the tests can check who gets logged in
 vi.mock('@/session', () => ({ setCurrentUser: vi.fn() }));
 
-// Fake router, so the tests can check where a successful signup goes.
+// Fake router, so the tests can check where a successful signup goes
 const push = vi.fn();
 vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }));
 
@@ -140,7 +140,7 @@ describe('CreateAccountView', () => {
 
   it('links back to the Log in page', () => {
     const wrapper = mountCreateAccount();
-    // The last link on the page is the "Log in" link in the footer.
+    // The last link on the page is the "Log in" link in the footer
     const link = wrapper.findAllComponents(RouterLinkStub).at(-1);
 
     expect(link.props('to')).toEqual({ name: 'login' });

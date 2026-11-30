@@ -59,9 +59,7 @@ class Ratings(SQLModel, table=True):
     comment: str = Field(min_length=0, max_length=1000)
 
 
-# Request body for POST /add (Create account). Not a table, so FastAPI checks the field limits;
-# table models like User skip that check. user_id and pfp are left out: SQLite assigns the id
-# and the picture is added later from the Profile page.
+# Request body for POST /add, not a table so FastAPI checks the field limits
 class UserCreate(SQLModel):
     full_name: str = Field(min_length=1, max_length=50)
     tru_email: str = Field(min_length=3, max_length=254)
@@ -69,7 +67,7 @@ class UserCreate(SQLModel):
     phone_number: str = Field(min_length=10, max_length=11)
     role: str = Field(min_length=1, max_length=10)
 
-# Request bodies for the Profile page (not database tables).
+# Request bodies for the Profile page (not database tables)
 class VehicleIn(SQLModel):
     make: str = Field(min_length=1, max_length=50)
     model: str = Field(min_length=1, max_length=50)
@@ -86,8 +84,7 @@ class ProfileUpdate(SQLModel):
 class ProfilePicture(SQLModel):
     image: str  # base64-encoded image bytes
 
-# Request body for POST /post_ride (Post a ride page). Not a table, so FastAPI checks the
-# limits. ride_id is assigned by SQLite and vehicle_id is looked up from the driver's vehicle.
+# Request body for POST /post_ride, vehicle_id is looked up from the driver's vehicle
 class RideCreate(SQLModel):
     driver_id: int
     origin: str = Field(min_length=1, max_length=100)
@@ -96,8 +93,7 @@ class RideCreate(SQLModel):
     available_seats: int = Field(ge=1, le=99)
     price_per_seat: float = Field(ge=0)
 
-# Request bodies for the Bookings page (not database tables). booking_id is assigned by
-# SQLite and booking_status starts as "confirmed".
+# Request bodies for the Bookings page (not database tables)
 class BookingCreate(SQLModel):
     ride_id: int
     passenger_id: int

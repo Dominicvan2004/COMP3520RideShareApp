@@ -31,14 +31,13 @@ class db_connection():
             return res.all()
 
     def get_ride_listings(self) -> list[dict]:
-        # Every ride with what the Explore cards show: the driver (no password or picture
-        # bytes), their vehicle, their average rating and how many seats are still free.
+        # Every ride with what the Explore cards show (driver, vehicle, rating, seats left)
         with Session(self.engine) as session:
             rides = session.exec(select(Rides).order_by(Rides.departure_time)).all()
             return [self._ride_listing(session, ride) for ride in rides]
 
     def _seats_booked(self, session: Session, ride_id: int) -> int:
-        # Seats taken on a ride by bookings that aren't cancelled.
+        # Seats taken on a ride by bookings that aren't cancelled
         return session.exec(
             select(func.coalesce(func.sum(Bookings.seats_booked), 0)).where(
                 Bookings.ride_id == ride_id,
@@ -78,7 +77,7 @@ class db_connection():
             return max(ride.available_seats - self._seats_booked(session, ride.ride_id), 0)
 
     def get_active_booking(self, ride_id: int, passenger_id: int) -> Bookings | None:
-        # The passenger's booking on this ride that isn't cancelled, if any.
+        # The passenger's booking on this ride that isn't cancelled, if any
         with Session(self.engine) as session:
             return session.exec(
                 select(Bookings).where(
@@ -93,7 +92,7 @@ class db_connection():
             return session.get(Bookings, booking_id)
 
     def get_passenger_bookings(self, passenger_id: int) -> list[dict]:
-        # A passenger's bookings, each with its ride as Explore shows it, soonest ride first.
+        # A passenger's bookings with their rides, soonest first
         with Session(self.engine) as session:
             rows = session.exec(
                 select(Bookings, Rides)
@@ -104,8 +103,7 @@ class db_connection():
             return [{**booking.model_dump(), "ride": self._ride_listing(session, ride)} for booking, ride in rows]
 
     def get_driver_trips(self, driver_id: int) -> list[dict]:
-        # Rides a driver posted, soonest first, each with seats_booked and its passengers
-        # (name and seats, cancelled bookings left out).
+        # A driver's rides, soonest first, with seats_booked and non-cancelled passengers
         with Session(self.engine) as session:
             rides = session.exec(
                 select(Rides).where(Rides.driver_id == driver_id).order_by(Rides.departure_time)
@@ -170,7 +168,7 @@ class db_connection():
         }
 
     def update_profile(self, user_id: int, update: ProfileUpdate) -> User | None:
-        # Updates email, phone and role, and adds or updates the user's one vehicle.
+        # Updates email, phone and role, and adds or updates the user's one vehicle
         with Session(self.engine) as session:
             user = session.get(User, user_id)
             if user is None:
@@ -198,7 +196,7 @@ class db_connection():
         return user.pfp if user else None
 
     def set_pfp(self, user_id: int, data: bytes | None) -> bool:
-        # data=None removes the picture. Returns False if the user doesn't exist.
+        # data=None removes the picture, returns False if the user doesn't exist
         with Session(self.engine) as session:
             user = session.get(User, user_id)
             if user is None:

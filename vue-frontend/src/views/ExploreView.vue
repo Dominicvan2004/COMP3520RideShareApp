@@ -12,13 +12,7 @@ import { currentUser } from '@/session';
 import { icons } from '@/theme';
 import { filterRides, parseDeparture, toDateValue } from '@/utils/rides';
 
-// Figma frame "Home" / Explore (1:401), showing the rides drivers posted (GET /get_rides).
-// Search: pickup and destination match any part of a ride's origin / destination.
-// Chips: date (any date until one is picked), passengers (rides with that many free
-// seats) and Filters (sort by soonest or cheapest, and a max price per seat).
-// Rides that already left or are full are hidden.
-// Passengers can book a ride from its card (POST /book_ride) for the number of
-// passengers picked in the chip; it then shows in the Bookings tab. Drivers can't book.
+// Explore (Figma 1:401): search and filter upcoming rides, passengers can book from a card
 
 const MAX_PASSENGERS = 4;
 const PLACEHOLDER_CARDS = 2;
@@ -60,7 +54,7 @@ const bookedRideIds = ref(new Set()); // rides this passenger already has a book
 const bookingRideId = ref(null);
 const bookErrors = ref({}); // ride_id -> message
 
-// Marks the rides the passenger already booked, so their cards say "Booked".
+// Marks the rides the passenger already booked, so their cards say "Booked"
 async function loadBooked() {
   if (!currentUser.value || !isPassenger.value) return;
   const result = await getBookings(currentUser.value.user_id);
@@ -134,7 +128,7 @@ function nextPassengerCount() {
   passengers.value = (passengers.value % MAX_PASSENGERS) + 1;
 }
 
-// Opens the browser's date picker on any click (not only on its calendar icon).
+// Opens the browser's date picker on any click, not only on its calendar icon
 function openPicker(event) {
   try {
     event.target.showPicker?.();
@@ -153,7 +147,7 @@ function clearFilters() {
 }
 
 function search() {
-  // Results update as you type; the search button reloads the latest rides.
+  // Results update as you type, the search button reloads the latest rides
   load();
 }
 </script>
@@ -190,7 +184,7 @@ function search() {
         </form>
 
         <div class="filters">
-          <!-- The date input sits invisibly on top of the chip, so a click opens the date picker. -->
+          <!-- The date input sits invisibly on top of the chip, so a click opens the date picker -->
           <span class="date-chip">
             <FilterChip :icon="icons.calendarDays" :label="dateLabel" :selected="!!date" tabindex="-1" />
             <input v-model="date" class="date-input" type="date" :min="today" aria-label="Departure date" @click="openPicker" />
@@ -557,7 +551,7 @@ function search() {
   color: var(--color-danger);
 }
 
-/* Desktop: search on the left (sticky), rides in a grid on the right. */
+/* Desktop: sticky search on the left, rides in a grid on the right */
 @media (min-width: 900px) {
   .explore {
     display: grid;

@@ -15,7 +15,7 @@ con = db_connection(engine=dbengine)
 
 app = FastAPI()
 
-# Create account. Returns the new user (without password or picture) so the app can log them in.
+# Create account, returns the new user without password or picture
 @app.post("/add", status_code=201)
 def add_user(entry: UserCreate):
     entry.full_name = entry.full_name.strip()
@@ -33,8 +33,7 @@ def add_user(entry: UserCreate):
         raise HTTPException(status_code=409, detail="An account with that email already exists.")
     return user.model_dump(exclude={"pfp", "password"})
 
-# Post a ride. Only drivers with a vehicle can post; seats can't exceed the vehicle's capacity.
-# Returns the created ride (with its ride_id).
+# Post a ride, drivers with a vehicle only, seats capped at the vehicle's capacity
 @app.post("/post_ride", status_code=201)
 def add_ride(entry: RideCreate):
     entry.origin = entry.origin.strip()
@@ -59,7 +58,7 @@ def add_ride(entry: RideCreate):
     ride = con.add(table=Rides(vehicle_id=vehicle.vehicle_id, **entry.model_dump()))
     return ride
 
-# pfp is left out: raw image bytes can't be sent as JSON (GET /users/{id}/pfp serves it).
+# pfp is left out since raw bytes can't be sent as JSON (GET /users/{id}/pfp serves it)
 @app.get("/login/{tru_email}/{password}", response_model_exclude={"pfp"})
 def get_user(tru_email: str, password: str) -> User:
     try: 
@@ -73,9 +72,7 @@ def get_user(tru_email: str, password: str) -> User:
     print(res)
     return res
 
-# All rides for the Explore page, soonest first. Each ride keeps its table fields and adds
-# seats_left (available_seats minus booked seats), driver {user_id, full_name, has_pfp, rating}
-# and vehicle {make, model, year, seats_capacity}.
+# All rides for Explore, soonest first, with seats_left, driver and vehicle added
 @app.get("/get_rides")
 def get_rides() -> list[dict]:
     return con.get_ride_listings()
@@ -90,8 +87,7 @@ def departed(ride: Rides) -> bool:
         return False
 
 
-# Book seats on a ride (Book button on Explore). Only passengers can book, like only
-# drivers can post. Returns 201 + the booking, status "confirmed".
+# Book seats on a ride (passengers only), returns the booking with status "confirmed"
 @app.post("/book_ride", status_code=201)
 def book_ride(entry: BookingCreate):
     passenger = con.get_user(entry.passenger_id)
@@ -118,8 +114,7 @@ def book_ride(entry: BookingCreate):
     return booking
 
 
-# A passenger's bookings, soonest ride first. Each booking has its table fields plus
-# ride (the same shape as one /get_rides item).
+# A passenger's bookings, soonest first, each with its ride shaped like a /get_rides item
 @app.get("/users/{user_id}/bookings")
 def get_bookings(user_id: int) -> list[dict]:
     if con.get_user(user_id) is None:
@@ -127,8 +122,7 @@ def get_bookings(user_id: int) -> list[dict]:
     return con.get_passenger_bookings(user_id)
 
 
-# A driver's posted rides, soonest first: each /get_rides item plus seats_booked and
-# passengers [{booking_id, full_name, seats_booked}].
+# A driver's posted rides, soonest first, with seats_booked and passengers
 @app.get("/users/{user_id}/trips")
 def get_trips(user_id: int) -> list[dict]:
     if con.get_user(user_id) is None:
@@ -136,7 +130,7 @@ def get_trips(user_id: int) -> list[dict]:
     return con.get_driver_trips(user_id)
 
 
-# Cancel a booking (sets booking_status to "cancelled", so its seats free up).
+# Cancel a booking, which frees up its seats
 @app.post("/bookings/{booking_id}/cancel")
 def cancel_booking(booking_id: int, body: BookingCancel):
     booking = con.get_booking(booking_id)
@@ -208,7 +202,7 @@ def get_pfp(user_id: int):
 @app.put("/users/{user_id}/pfp")
 def set_pfp(user_id: int, body: ProfilePicture):
     try:
-        # Accepts plain base64 or a data URL ("data:image/jpeg;base64,...").
+        # Accepts plain base64 or a data URL
         data = base64.b64decode(body.image.split(",", 1)[-1], validate=True)
     except (binascii.Error, ValueError):
         raise HTTPException(status_code=422, detail="Image must be base64-encoded.")

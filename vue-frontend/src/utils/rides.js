@@ -1,5 +1,4 @@
-// Helpers for showing and filtering rides from GET /get_rides.
-// departure_time is stored as "YYYY-MM-DD HH:MM" in the driver's local time.
+// Helpers for showing and filtering rides, departure_time is "YYYY-MM-DD HH:MM" local time
 
 export function parseDeparture(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(value || '');
@@ -8,7 +7,7 @@ export function parseDeparture(value) {
   return new Date(y, m - 1, d, h, min);
 }
 
-// "2026-11-30" for a Date, in local time (the same format as <input type="date">).
+// "2026-11-30" for a Date, in local time (the same format as <input type="date">)
 export function toDateValue(date) {
   const pad = (n) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -35,7 +34,7 @@ export function formatPrice(value) {
   return Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`;
 }
 
-// "Old Main, Campus Dr" -> { name: "Old Main", detail: "Campus Dr" } (the card's two lines).
+// "Old Main, Campus Dr" -> { name: "Old Main", detail: "Campus Dr" } (the card's two lines)
 export function splitPlace(value) {
   const text = (value || '').trim();
   const comma = text.indexOf(',');
@@ -43,9 +42,7 @@ export function splitPlace(value) {
   return { name: text.slice(0, comma).trim(), detail: text.slice(comma + 1).trim() };
 }
 
-// Rides to show on Explore: upcoming, with enough free seats, matching the search text
-// (a case-insensitive "contains" on origin and destination), on the chosen date (if any)
-// and at or under the max price (if any). Sorted soonest first, or cheapest first.
+// Upcoming rides matching the Explore search and filters, sorted soonest or cheapest first
 export function filterRides(rides, { origin = '', destination = '', date = '', passengers = 1, maxPrice = null, sort = 'soonest' } = {}, now = new Date()) {
   const from = origin.trim().toLowerCase();
   const to = destination.trim().toLowerCase();

@@ -1,5 +1,5 @@
 <script setup>
-// "Booking views" tabs from the Figma: Upcoming (1) | Past (6).
+// "Booking views" tabs from the Figma: Upcoming (1) | Past (6)
 defineProps({
   options: { type: Array, required: true }, // [{ value, label }]
   label: { type: String, default: 'View' },

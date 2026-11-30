@@ -5,7 +5,7 @@ import ExploreView from '@/views/ExploreView.vue';
 import { bookRide, getBookings, getRides } from '@/api/backend';
 import { currentUser } from '@/session';
 
-// Replace getRides with a fake, so no request reaches the FastAPI backend.
+// Fake API calls, so no request reaches the FastAPI backend
 vi.mock('@/api/backend', async (importOriginal) => ({
   ...(await importOriginal()),
   getRides: vi.fn(),
@@ -13,13 +13,13 @@ vi.mock('@/api/backend', async (importOriginal) => ({
   bookRide: vi.fn(),
 }));
 
-// Fake login session.
+// Fake login session
 vi.mock('@/session', async () => {
   const { ref } = await import('vue');
   return { currentUser: ref({ user_id: 3, full_name: 'Sam Lee' }) };
 });
 
-// Rides as GET /get_rides returns them. Dates are far in the future so none count as past.
+// Rides as GET /get_rides returns them, dated far in the future
 function ride(id, fields = {}) {
   return {
     ride_id: id,
@@ -52,7 +52,7 @@ async function mountExplore() {
   return wrapper;
 }
 
-// The "from" place name on each card, in the order shown.
+// The "from" place name on each card, in the order shown
 function shownOrigins(wrapper) {
   return wrapper.findAll('article').map((card) => card.find('.place-name').text());
 }

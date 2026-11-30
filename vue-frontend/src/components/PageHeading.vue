@@ -1,8 +1,7 @@
 <script setup>
 import { icons } from '@/theme';
 
-// Page title + optional subtitle, with an optional back arrow (Figma "Page heading").
-// back: a route location to link to, or true to emit "back" instead.
+// Page title and subtitle with an optional back arrow (route to link to, or true to emit "back")
 defineProps({
   title: { type: String, required: true },
   subtitle: { type: String, default: '' },

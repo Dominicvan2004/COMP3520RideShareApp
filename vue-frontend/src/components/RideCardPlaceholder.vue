@@ -1,7 +1,5 @@
 <script setup>
-// Empty "Available ride" card (Figma 1:450) with grey blocks where the ride
-// details go. Explore shows these while rides load.
-// The driver row has no portrait on purpose: users have no profile photo yet.
+// Grey placeholder "Available ride" card (Figma 1:450) shown while rides load
 </script>
 
 <template>

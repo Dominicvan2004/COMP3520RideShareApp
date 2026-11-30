@@ -1,5 +1,5 @@
 <script setup>
-// Small pill under the ride search ("Today, Oct 4", "1 passenger", "Filters").
+// Small pill under the ride search ("Today, Oct 4", "1 passenger", "Filters")
 defineProps({
   label: { type: String, required: true },
   icon: { type: String, default: null },

@@ -1,5 +1,4 @@
-// Icons and photos for use from JS. Colors, spacing, radius and fonts live as
-// CSS variables in styles/theme.css. The files live in src/assets.
+// Icons and photos for use from JS (colors and spacing live in styles/theme.css)
 
 import mail from '@/assets/login/mail.svg';
 import lock from '@/assets/login/lock-keyhole.svg';
@@ -81,7 +80,7 @@ export const icons = {
   car,
 };
 
-// Bottom tab bar icons (grey when inactive, blue when active).
+// Bottom tab bar icons (grey when inactive, blue when active)
 export const tabIcons = {
   explore: { idle: tabExplore, active: tabExploreActive },
   bookings: { idle: tabBookings, active: tabBookingsActive },

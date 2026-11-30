@@ -1,4 +1,4 @@
-/* Design tokens: colors, spacing, radius, fonts. */
+/* Design tokens: colors, spacing, radius, fonts */
 :root {
   --color-background: #101114;
   --color-surface: #1c1e23;
@@ -14,7 +14,7 @@
   --color-card-divider: #dfe2e8;
   --color-white: #ffffff;
 
-  /* Status badge colors. "confirmed" and "seats" come from the Figma, the rest aren't designed yet. */
+  /* Status badge colors. "confirmed" and "seats" come from the Figma, the rest aren't designed yet */
   --status-confirmed-bg: var(--color-primary);
   --status-confirmed-text: var(--color-white);
   --status-seats-bg: var(--color-white);
@@ -49,8 +49,7 @@
   --color-danger: #ff2427;
   --color-danger-muted: #c5999a;
 
-  /* Layout. Below 900px the app uses the phone layout from the Figma (bottom tab bar);
-     at 900px and up it switches to the desktop layout (top navigation, multi-column pages). */
+  /* Layout: phone layout below 900px, desktop layout from 900px up */
   --page-max-width: 1180px;
   --page-gutter: 24px;
   --top-nav-height: 68px;

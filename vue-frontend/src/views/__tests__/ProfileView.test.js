@@ -5,7 +5,7 @@ import ProfileView from '@/views/ProfileView.vue';
 import { getProfile, updateProfile, uploadProfilePicture, removeProfilePicture } from '@/api/backend';
 import { logOut, setCurrentUser } from '@/session';
 
-// Replace the profile calls with fakes, so no request reaches the FastAPI backend.
+// Replace the profile calls with fakes, so no request reaches the FastAPI backend
 vi.mock('@/api/backend', async (importOriginal) => ({
   ...(await importOriginal()),
   getProfile: vi.fn(),
@@ -14,13 +14,13 @@ vi.mock('@/api/backend', async (importOriginal) => ({
   removeProfilePicture: vi.fn(),
 }));
 
-// Fake login session: user 3 is logged in.
+// Fake login session: user 3 is logged in
 vi.mock('@/session', async () => {
   const { ref } = await import('vue');
   return { currentUser: ref({ user_id: 3 }), setCurrentUser: vi.fn(), logOut: vi.fn() };
 });
 
-// Skip the real image resizing (jsdom has no canvas).
+// Skip the real image resizing (jsdom has no canvas)
 vi.mock('@/utils/image', () => ({ fileToSquareJpegBase64: vi.fn().mockResolvedValue('BASE64') }));
 
 const push = vi.fn();

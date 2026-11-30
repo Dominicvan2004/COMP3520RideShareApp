@@ -19,10 +19,7 @@ import { currentUser, logOut as clearSession, setCurrentUser } from '@/session';
 import { icons } from '@/theme';
 import { fileToSquareJpegBase64 } from '@/utils/image';
 
-// Figma frame "Profile" (1:6), with Amir's changes: no payment methods, Help & safety
-// or Location sharing; the user's role is shown; "Edit" turns Personal info into a
-// form for email, phone, role and vehicle (the vehicle is required for drivers);
-// the profile picture can be added, changed and removed.
+// Profile (Figma 1:6) with editable personal info, role, vehicle and profile picture
 
 const ROLES = [
   { value: 'passenger', label: 'Passenger' },
@@ -72,7 +69,7 @@ async function load() {
     profile.value = result.data;
     setCurrentUser(result.data.user);
   } else if (result.status === 404) {
-    // The stored user no longer exists (e.g. the database was reset).
+    // The stored user no longer exists (e.g. the database was reset)
     logOut();
   } else {
     loadError.value = errorMessage(result, "Couldn't load your profile.");
@@ -181,8 +178,7 @@ function cancelEditing() {
 
 const phoneDigits = computed(() => form.phone.replace(/\D/g, ''));
 const vehicleStarted = computed(() => [form.make, form.model, form.year, form.plate, form.seats].some((f) => f.trim()));
-// Drivers must fill in the vehicle. Passengers may leave it empty, but if they
-// start filling it in, it has to be complete.
+// Drivers must fill in the vehicle, passengers may leave it empty but not half filled
 const vehicleNeeded = computed(() => form.role === 'driver' || vehicleStarted.value);
 
 const errors = computed(() => {

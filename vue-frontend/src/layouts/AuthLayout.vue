@@ -1,6 +1,5 @@
 <script setup>
-// Shell for Login and Create account. Phone: the Figma's single column.
-// Desktop: the destination photo fills the left half and the form sits on the right.
+// Login and Create account shell: one column on phones, photo left and form right on desktop
 defineProps({
   photo: { type: String, required: true },
   tagline: { type: String, default: '' },
@@ -96,7 +95,7 @@ defineProps({
     padding: 48px 32px;
   }
 
-  /* Pieces of the phone layout that the side photo replaces on desktop. */
+  /* Pieces of the phone layout that the side photo replaces on desktop */
   .form-inner :deep(.phone-only) {
     display: none;
   }

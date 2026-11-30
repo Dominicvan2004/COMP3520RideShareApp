@@ -5,12 +5,7 @@ import { profilePictureUrl } from '@/api/backend';
 import { icons } from '@/theme';
 import { formatDeparture, formatPrice, splitPlace } from '@/utils/rides';
 
-// "Available ride" card from the Figma (1:450), filled from a GET /get_rides listing:
-// { ride_id, origin, destination, departure_time, price_per_seat, seats_left,
-//   driver: { user_id, full_name, has_pfp, rating }, vehicle: { make, model, ... } }
-// Rides have no photo, so the top band is a colour block. There's no arrival time
-// column, so only the departure time is shown. Explore puts the Book button in the
-// "actions" slot.
+// "Available ride" card (Figma 1:450) for a /get_rides item, with an "actions" slot for the Book button
 const props = defineProps({
   ride: { type: Object, required: true },
 });

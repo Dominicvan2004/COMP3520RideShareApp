@@ -1,9 +1,7 @@
 <script setup>
 import { tabIcons } from '@/theme';
 
-// Shell for the signed-in pages. Phone: content scrolls above the Figma's bottom
-// tab bar (Explore, Bookings, Post a ride, Profile). Desktop: the same tabs move
-// into a top navigation bar. Tabs without a page yet are shown but disabled.
+// Signed-in shell: bottom tab bar on phones, top navigation bar on desktop
 const tabs = [
   { key: 'explore', label: 'Explore', to: { name: 'explore' }, icons: tabIcons.explore },
   { key: 'bookings', label: 'Bookings', to: { name: 'bookings' }, icons: tabIcons.bookings },
@@ -49,7 +47,7 @@ const tabs = [
   padding: max(env(safe-area-inset-top), 12px) var(--page-gutter) calc(var(--tab-bar-height) + 40px + env(safe-area-inset-bottom));
 }
 
-/* Phone: fixed bottom tab bar (Figma "Bottom navigation" 1:502). */
+/* Phone: fixed bottom tab bar (Figma "Bottom navigation" 1:502) */
 .nav {
   position: fixed;
   z-index: 10;
@@ -107,7 +105,7 @@ const tabs = [
   opacity: 0.6;
 }
 
-/* Desktop: top navigation bar. */
+/* Desktop: top navigation bar */
 @media (min-width: 900px) {
   .nav {
     position: sticky;
