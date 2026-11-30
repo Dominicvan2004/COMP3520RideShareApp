@@ -1,10 +1,10 @@
 from datetime import date
-
+from typing import Optional
 from sqlmodel import SQLModel, Field
 
 class User(SQLModel, table=True):
     __tablename__ = "users"
-    pfp: bytes = Field(default=None, nullable=True) 
+    pfp: Optional[bytes] = Field(default=None, nullable=True) 
     user_id: int = Field(primary_key=True, max_digits=2) #max digits 2 as this is simply a proof of concept
     full_name: str = Field(min_length=1, max_length=50)
     tru_email: str = Field(unique=True, min_length=1, max_length=254)
