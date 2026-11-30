@@ -57,3 +57,31 @@ class Ratings(SQLModel, table=True):
     reviewee_id: int = Field(foreign_key="users.user_id")
     rating_score: int
     comment: str = Field(min_length=0, max_length=1000)
+
+
+# Request body for POST /add (Create account). Not a table, so FastAPI checks the field limits;
+# table models like User skip that check. user_id and pfp are left out: SQLite assigns the id
+# and the picture is added later from the Profile page.
+class UserCreate(SQLModel):
+    full_name: str = Field(min_length=1, max_length=50)
+    tru_email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=8, max_length=15)
+    phone_number: str = Field(min_length=10, max_length=11)
+    role: str = Field(min_length=1, max_length=10)
+
+# Request bodies for the Profile page (not database tables).
+class VehicleIn(SQLModel):
+    make: str = Field(min_length=1, max_length=50)
+    model: str = Field(min_length=1, max_length=50)
+    year: int = Field(ge=1980, le=2100)
+    license_plate: str = Field(min_length=2, max_length=10)
+    seats_capacity: int = Field(ge=1, le=99)
+
+class ProfileUpdate(SQLModel):
+    tru_email: str = Field(min_length=1, max_length=254)
+    phone_number: str = Field(min_length=10, max_length=11)
+    role: str = Field(min_length=1, max_length=10)
+    vehicle: Optional[VehicleIn] = None  # required when role is "driver"
+
+class ProfilePicture(SQLModel):
+    image: str  # base64-encoded image bytes

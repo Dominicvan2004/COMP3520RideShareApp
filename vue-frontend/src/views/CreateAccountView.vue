@@ -1,12 +1,14 @@
 <script setup>
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import FormField from '@/components/FormField.vue';
 import PageHeading from '@/components/PageHeading.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import SegmentedControl from '@/components/SegmentedControl.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { describe, signUp } from '@/api/backend';
+import { errorMessage, signUp } from '@/api/backend';
+import { setCurrentUser } from '@/session';
 import { createAccountPhoto, icons } from '@/theme';
 
 // Figma frame "Create account" (1:521)
@@ -23,32 +25,44 @@ const ROLES = [
 const showPassword = ref(false);
 const agreed = ref(false);
 const submitted = ref(false);
-const result = ref(null); // last backend response, shown under the form
+const serverError = ref(''); // why the backend refused the signup, e.g. the email is taken
 const loading = ref(false);
+const router = useRouter();
 
-const passwordOk = computed(() => password.value.length >= 8 && /\d/.test(password.value));
+// The backend stores 10 or 11 digits, so "+1 (250) 555-0100" is sent as 12505550100.
+const phoneDigits = computed(() => phone.value.replace(/\D/g, ''));
+const passwordOk = computed(() => password.value.length >= 8 && password.value.length <= 15 && /\d/.test(password.value));
 const errors = computed(() => {
   const list = [];
   if (!fullName.value.trim()) list.push('Enter your full name.');
+  else if (fullName.value.trim().length > 50) list.push('Your name can be at most 50 characters.');
   if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) list.push('Enter a valid email address.');
-  if (!passwordOk.value) list.push('Your password needs at least 8 characters, including a number.');
+  if (!/^\d{10,11}$/.test(phoneDigits.value)) list.push('Enter a phone number with 10 or 11 digits.');
+  if (!passwordOk.value) list.push('Your password needs 8 to 15 characters, including a number.');
   if (!agreed.value) list.push('Agree to the Terms of service and Privacy policy to continue.');
   return list;
 });
 
 async function submit() {
   submitted.value = true;
+  serverError.value = '';
   if (errors.value.length) return;
   loading.value = true;
-  // POST /add. Nothing is stored here: the response is only shown.
-  result.value = await signUp({
+  // POST /add creates the user and returns it, so they're logged in straight away.
+  const result = await signUp({
     full_name: fullName.value.trim(),
     tru_email: email.value.trim(),
     password: password.value,
-    phone_number: phone.value.trim(),
+    phone_number: phoneDigits.value,
     role: role.value,
   });
   loading.value = false;
+  if (result.ok && result.data && result.data.user_id != null) {
+    setCurrentUser(result.data);
+    router.push({ name: 'explore' });
+  } else {
+    serverError.value = errorMessage(result, "We couldn't create your account. Please try again.");
+  }
 }
 </script>
 
@@ -77,7 +91,7 @@ async function submit() {
           autocapitalize="none"
           spellcheck="false"
         />
-        <FormField v-model="phone" label="Phone number" :icon="icons.phone" type="tel" placeholder="+1 (250) 555-0100" autocomplete="tel" />
+        <FormField v-model="phone" label="Phone number" :icon="icons.phone" type="tel" placeholder="250 555 0100" autocomplete="tel" />
         <FormField
           v-model="password"
           label="Password"
@@ -98,7 +112,7 @@ async function submit() {
             </button>
           </template>
         </FormField>
-        <p class="hint" :class="{ ok: passwordOk }">At least 8 characters, including a number.</p>
+        <p class="hint" :class="{ ok: passwordOk }">8 to 15 characters, including a number.</p>
         <SegmentedControl v-model="role" :options="ROLES" label="Account type" />
       </div>
 
@@ -117,7 +131,7 @@ async function submit() {
         <li v-for="e in errors" :key="e">{{ e }}</li>
       </ul>
 
-      <p v-if="result" class="result" :class="{ ok: result.ok }" role="status">{{ describe(result) }}</p>
+      <p v-if="serverError" class="result" role="alert">{{ serverError }}</p>
 
       <PrimaryButton type="submit" :title="loading ? 'Creating account…' : 'Create account'" :icon="icons.arrowRight" :disabled="loading" />
 
@@ -243,10 +257,6 @@ async function submit() {
   line-height: 1.5;
   word-break: break-word;
   color: var(--status-cancelled-bg);
-}
-
-.result.ok {
-  color: var(--color-primary);
 }
 
 .footer {

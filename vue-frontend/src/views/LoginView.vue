@@ -6,6 +6,7 @@ import FormField from '@/components/FormField.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { logIn as requestLogIn } from '@/api/backend';
+import { setCurrentUser } from '@/session';
 import { icons, loginPhoto } from '@/theme';
 
 // Figma frame "Login" (1:584)
@@ -24,10 +25,11 @@ async function logIn() {
   }
   error.value = '';
   loading.value = true;
-  // GET /login/{tru_email}/{password}. Nothing is stored yet: a match just opens Explore.
+  // GET /login/{tru_email}/{password}. A match is remembered as the logged-in user.
   const result = await requestLogIn(email.value.trim(), password.value);
   loading.value = false;
   if (result.ok) {
+    setCurrentUser(result.data);
     router.push({ name: 'explore' });
   } else if (result.status === 0) {
     error.value = "Couldn't reach the server. Check that the backend is running.";

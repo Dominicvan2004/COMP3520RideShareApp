@@ -18,6 +18,10 @@ import search from '@/assets/explore/search.svg';
 import calendarDays from '@/assets/explore/calendar-days.svg';
 import userRoundSmall from '@/assets/explore/user-round.svg';
 import sliders from '@/assets/explore/sliders-horizontal.svg';
+import carFront from '@/assets/profile/car-front.svg';
+import logOut from '@/assets/profile/log-out.svg';
+import camera from '@/assets/profile/camera.svg';
+import idCard from '@/assets/profile/id-card.svg';
 import tabExplore from '@/assets/tabs/explore.svg';
 import tabExploreActive from '@/assets/tabs/explore-active.svg';
 import tabBookings from '@/assets/tabs/bookings.svg';
@@ -48,6 +52,10 @@ export const icons = {
   calendarDays,
   userRoundSmall,
   sliders,
+  carFront,
+  logOut,
+  camera,
+  idCard,
 };
 
 // Bottom tab bar icons (grey when inactive, blue when active).

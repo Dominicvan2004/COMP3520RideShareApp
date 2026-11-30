@@ -36,6 +36,41 @@ export function logIn(tru_email, password) {
   return request(`/login/${encodeURIComponent(tru_email)}/${encodeURIComponent(password)}`);
 }
 
+// GET /users/{id}/profile  returns { user, vehicle, stats }
+export function getProfile(userId) {
+  return request(`/users/${userId}/profile`);
+}
+
+// PUT /users/{id}/profile  body: { tru_email, phone_number, role, vehicle? }
+// vehicle: { make, model, year, license_plate, seats_capacity }, required for drivers.
+export function updateProfile(userId, body) {
+  return request(`/users/${userId}/profile`, { method: 'PUT', body: JSON.stringify(body) });
+}
+
+// Profile picture, stored as bytes in users.pfp.
+export function profilePictureUrl(userId, version = '') {
+  return `${API_URL}/users/${userId}/pfp${version ? `?v=${version}` : ''}`;
+}
+
+// PUT /users/{id}/pfp  body: { image: base64 }
+export function uploadProfilePicture(userId, base64) {
+  return request(`/users/${userId}/pfp`, { method: 'PUT', body: JSON.stringify({ image: base64 }) });
+}
+
+// DELETE /users/{id}/pfp
+export function removeProfilePicture(userId) {
+  return request(`/users/${userId}/pfp`, { method: 'DELETE' });
+}
+
+// The backend's error message ({ detail }) when there is one, otherwise the fallback.
+export function errorMessage({ status, data }, fallback) {
+  if (status === 0) return "Couldn't reach the server. Check that the backend is running.";
+  const detail = data && data.detail;
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail) && detail[0]?.msg) return detail[0].msg;
+  return fallback;
+}
+
 // Turns a result into one line to show on the page.
 export function describe({ ok, status, data }) {
   const body = typeof data === 'string' ? data : JSON.stringify(data);

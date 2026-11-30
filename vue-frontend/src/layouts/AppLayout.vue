@@ -8,7 +8,7 @@ const tabs = [
   { key: 'explore', label: 'Explore', to: { name: 'explore' }, icons: tabIcons.explore },
   { key: 'bookings', label: 'Bookings', to: null, icons: tabIcons.bookings },
   { key: 'post-ride', label: 'Post a ride', to: null, icons: tabIcons.postRide },
-  { key: 'profile', label: 'Profile', to: null, icons: tabIcons.profile },
+  { key: 'profile', label: 'Profile', to: { name: 'profile' }, icons: tabIcons.profile },
 ];
 </script>
 
