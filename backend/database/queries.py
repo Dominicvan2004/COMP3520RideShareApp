@@ -23,10 +23,10 @@ class db_connection():
 
             return(res.one())
 
-    def average_rating(self) -> float:
+    def average_rating(self, user: User) -> float:
 
         with Session(self.engine) as session:
-            statement = select(Ratings.rating_score)
+            statement = select(Ratings.rating_score).where(reviewee_id==user.user_id)
             res = session.exec(statement)
 
             return average(res.all())
