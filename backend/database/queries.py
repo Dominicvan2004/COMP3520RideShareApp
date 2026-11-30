@@ -1,6 +1,7 @@
 from sqlmodel import select, SQLModel, Session, func
 from sqlalchemy import Engine
 from database.schemas import *
+from numpy import average
 
 
 
@@ -23,7 +24,15 @@ class db_connection():
             res = session.exec(statement)
 
             return(res.one())
-        
+
+    def average_rating(self, user: User) -> float:
+
+        with Session(self.engine) as session:
+            statement = select(Ratings.rating_score).where(reviewee_id==user.user_id)
+            res = session.exec(statement)
+
+            return average(res.all())
+   
     def get_rides(self) -> list[Rides]:
         with Session(self.engine) as session:
             statement = select(Rides)
