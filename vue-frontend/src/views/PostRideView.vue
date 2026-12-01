@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRouter, onBeforeRouteLeave } from 'vue-router';
 
 import PageHeading from '@/components/PageHeading.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
@@ -122,6 +122,7 @@ async function publish() {
   });
   saving.value = false;
   if (result.ok) {
+    isDirty.value = false; // Reset unsaved state on successful post
     posted.value = result.data;
   } else {
     saveError.value = errorMessage(result, "Couldn't publish your ride.");
@@ -133,6 +134,7 @@ function postAnother() {
   Object.assign(form, { origin: '', destination: '', date: next.date, time: next.time, seats: 1, price: '' });
   submitted.value = false;
   posted.value = null;
+  isDirty.value = false;
 }
 
 const postedWhen = computed(() => {
@@ -143,6 +145,35 @@ const postedWhen = computed(() => {
   const time = d.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
   return `${day}, ${time}`;
 });
+
+// --- TRA-27: Unsaved Ride Post Warning Guard ---
+const isDirty = ref(false);
+const showUnsavedModal = ref(false);
+const pendingNavigation = ref(null);
+
+function markDirty() {
+  isDirty.value = true;
+}
+
+onBeforeRouteLeave((to, from, next) => {
+  if (isDirty.value) {
+    showUnsavedModal.value = true;
+    pendingNavigation.value = next;
+  } else {
+    next();
+  }
+});
+
+function leaveWithoutSaving() {
+  isDirty.value = false;
+  showUnsavedModal.value = false;
+  if (pendingNavigation.value) pendingNavigation.value();
+}
+
+function stayOnPage() {
+  showUnsavedModal.value = false;
+  if (pendingNavigation.value) pendingNavigation.value(false);
+}
 </script>
 
 <template>
@@ -197,7 +228,7 @@ const postedWhen = computed(() => {
           <label class="label" for="origin">Pickup</label>
           <div class="input">
             <img :src="icons.pickup" alt="" class="input-icon" />
-            <input id="origin" v-model="form.origin" class="input-text" type="text" :maxlength="MAX_PLACE" placeholder="e.g. Old Main, Campus Dr" autocomplete="off" />
+            <input id="origin" v-model="form.origin" @input="markDirty" class="input-text" type="text" :maxlength="MAX_PLACE" placeholder="e.g. Old Main, Campus Dr" autocomplete="off" />
           </div>
         </div>
 
@@ -205,7 +236,7 @@ const postedWhen = computed(() => {
           <label class="label" for="destination">Destination</label>
           <div class="input">
             <img :src="icons.dropoff" alt="" class="input-icon" />
-            <input id="destination" v-model="form.destination" class="input-text" type="text" :maxlength="MAX_PLACE" placeholder="e.g. Kamloops Curling Club, Seymour St" autocomplete="off" />
+            <input id="destination" v-model="form.destination" @input="markDirty" class="input-text" type="text" :maxlength="MAX_PLACE" placeholder="e.g. Kamloops Curling Club, Seymour St" autocomplete="off" />
           </div>
         </div>
 
@@ -214,14 +245,14 @@ const postedWhen = computed(() => {
             <label class="label" for="date">Departure date</label>
             <div class="input">
               <img :src="icons.calendar" alt="" class="input-icon" />
-              <input id="date" v-model="form.date" class="input-text" type="date" :min="today" />
+              <input id="date" v-model="form.date" @change="markDirty" class="input-text" type="date" :min="today" />
             </div>
           </div>
           <div class="field">
             <label class="label" for="time">Time</label>
             <div class="input">
               <img :src="icons.clock" alt="" class="input-icon" />
-              <input id="time" v-model="form.time" class="input-text" type="time" />
+              <input id="time" v-model="form.time" @change="markDirty" class="input-text" type="time" />
             </div>
           </div>
         </div>
@@ -231,7 +262,7 @@ const postedWhen = computed(() => {
             <label class="label" for="seats">Available seats</label>
             <div class="input">
               <img :src="icons.seats" alt="" class="input-icon" />
-              <select id="seats" v-model.number="form.seats" class="input-text select">
+              <select id="seats" v-model.number="form.seats" @change="markDirty" class="input-text select">
                 <option v-for="n in seatOptions" :key="n" :value="n">{{ n === 1 ? '1 seat' : `${n} seats` }}</option>
               </select>
               <img :src="icons.chevronDown" alt="" class="input-icon chevron" />
@@ -241,7 +272,7 @@ const postedWhen = computed(() => {
             <label class="label" for="price">Price per seat</label>
             <div class="input">
               <span class="prefix" aria-hidden="true">$</span>
-              <input id="price" v-model="form.price" class="input-text" type="number" inputmode="decimal" min="0" step="0.5" placeholder="6" />
+              <input id="price" v-model="form.price" @input="markDirty" class="input-text" type="number" inputmode="decimal" min="0" step="0.5" placeholder="6" />
             </div>
           </div>
         </div>
@@ -268,6 +299,23 @@ const postedWhen = computed(() => {
           <PrimaryButton type="submit" :title="saving ? 'Publishing…' : 'Publish ride'" :icon="icons.arrowUpRight" :disabled="saving" />
         </div>
       </form>
+    </div>
+
+    <!-- TRA-27 Unsaved Warning Modal -->
+    <div v-if="showUnsavedModal" class="modal-overlay">
+      <div class="modal-card">
+        <h3>Unsaved Progress</h3>
+        <p>You have unsaved changes on your ride post. What would you like to do?</p>
+
+        <div class="modal-actions">
+          <button type="button" @click="leaveWithoutSaving" class="btn-secondary">
+            Leave without saving
+          </button>
+          <button type="button" @click="stayOnPage" class="btn-primary">
+            Keep editing
+          </button>
+        </div>
+      </div>
     </div>
   </AppLayout>
 </template>
@@ -503,6 +551,68 @@ const postedWhen = computed(() => {
 .done-actions {
   display: grid;
   gap: 10px;
+}
+
+/* Modal styling */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.modal-card {
+  background: var(--color-surface, #1e1e1e);
+  color: var(--color-text, #ffffff);
+  border: 1px solid var(--color-border, #333);
+  padding: 24px;
+  border-radius: 12px;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.modal-card h3 {
+  margin-top: 0;
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+.modal-card p {
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: var(--color-muted, #aaa);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.btn-secondary {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border, #444);
+  background: transparent;
+  color: var(--color-text, #fff);
+  cursor: pointer;
+}
+
+.btn-primary {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  background: var(--color-primary, #007bff);
+  color: #fff;
+  font-weight: 500;
+  cursor: pointer;
 }
 
 @media (min-width: 600px) {
