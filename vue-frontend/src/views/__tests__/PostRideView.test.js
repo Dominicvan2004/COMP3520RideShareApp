@@ -18,7 +18,14 @@ vi.mock('@/session', async () => {
 });
 
 const push = vi.fn();
-vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }));
+vi.mock('vue-router', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    useRouter: () => ({ push }),
+    onBeforeRouteLeave: vi.fn(),
+  };
+});
 
 const DRIVER = { user_id: 5, full_name: 'Lewis Hamilton', role: 'driver', has_pfp: false };
 const VEHICLE = { vehicle_id: 1, driver_id: 5, make: 'Honda', model: 'Civic', year: 2019, license_plate: 'XL119D', seats_capacity: 3 };
