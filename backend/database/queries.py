@@ -10,15 +10,24 @@ class db_connection():
         self.engine = engine
 
     def add(self, table: SQLModel):
+        #auhtor: Dominic Van Nus
+        """
+        Adds entry to specified SQLite table
 
+        Args:
+            table (SQLModel): instance of an for the desired table 
+
+        Returns:
+            None
+        """
         with Session(self.engine) as session:
             session.add(table)
             session.commit()
-            session.refresh(table)  # loads the id SQLite assigned
+            session.refresh(table)
             return table
 
     def login(self, email:str, password:str )->User:
-
+        #auhtor: Dominic Van Nus
         with Session(self.engine) as session:
             statement = select(User).where(User.tru_email == email, User.password == password)
             res = session.exec(statement)
@@ -26,14 +35,16 @@ class db_connection():
             return(res.one())
 
     def average_rating(self, user: User) -> float:
-
+        #auhtor: Dominic Van Nus
         with Session(self.engine) as session:
-            statement = select(Ratings.rating_score).where(reviewee_id==user.user_id)
+            statement = select(Ratings.rating_score).where(Ratings.reviewee_id==user.user_id)
             res = session.exec(statement)
 
             return average(res.all())
-   
+
+        
     def get_rides(self) -> list[Rides]:
+        #auhtor: Dominic Van Nus
         with Session(self.engine) as session:
             statement = select(Rides)
             res = session.exec(statement)
