@@ -6,12 +6,16 @@ on:
       - 'backend/**'
       - '.github/workflows/backend-tests.yml'
   pull_request:
-    - 'backend/**'
-    - '.github/workflows/backend-tests.yml'
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-tests.yml'
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
 
     steps:
       - name: Checkout repository
@@ -22,12 +26,12 @@ jobs:
         with:
           python-version: "3.12"
           cache: "pip"
+          cache-dependency-path: backend/requirements.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install -r requirements.txt
 
       - name: Run pytest
-        run: pytest -v
+        run: pytest -v tests.py
