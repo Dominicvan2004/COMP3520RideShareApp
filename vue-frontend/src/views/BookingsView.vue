@@ -7,7 +7,7 @@ import PageHeading from '@/components/PageHeading.vue';
 import RideCardPlaceholder from '@/components/RideCardPlaceholder.vue';
 import SegmentedControl from '@/components/SegmentedControl.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { cancelBooking, errorMessage, getBookings, getTrips } from '@/api/backend';
+import { cancelBooking, errorMessage, getBookings, getTrips, payBooking } from '@/api/backend';
 import { currentUser } from '@/session';
 import { bookingStatus, hasDeparted, seatsText, splitBookings, splitTrips } from '@/utils/bookings';
 import { formatPrice } from '@/utils/rides';
@@ -26,6 +26,10 @@ const view = ref('upcoming');
 const confirmingId = ref(null); // booking waiting for "Yes, cancel"
 const cancellingId = ref(null);
 const cancelError = ref({}); // booking_id -> message
+
+const payingId = ref(null);
+const payError = ref({}); // booking_id -> message
+const paidIds = ref({}); // booking_id -> true once paid
 
 async function load() {
   loading.value = true;
@@ -76,6 +80,29 @@ function tripMeta(trip) {
 
 function canCancel(booking) {
   return bookingStatus(booking) === 'confirmed' && !hasDeparted(booking.ride);
+}
+
+function canPay(booking) {
+  return bookingStatus(booking) === 'confirmed' && !hasDeparted(booking.ride) && !paidIds.value[booking.booking_id];
+}
+
+async function handlePay(booking) {
+  payingId.value = booking.booking_id;
+  payError.value = { ...payError.value, [booking.booking_id]: '' };
+  const result = await payBooking({
+    booking_id: booking.booking_id,
+    passenger_id: user.value.user_id,
+    payment_method_id: 'pm_card_visa',
+  });
+  payingId.value = null;
+  if (result.ok) {
+    paidIds.value = { ...paidIds.value, [booking.booking_id]: true };
+  } else {
+    payError.value = {
+      ...payError.value,
+      [booking.booking_id]: errorMessage(result, "Couldn't complete payment."),
+    };
+  }
 }
 
 async function confirmCancel(booking) {
@@ -150,8 +177,21 @@ async function confirmCancel(booking) {
         >
           <DriverRow :driver="booking.ride.driver ?? {}" :vehicle="booking.ride.vehicle" />
 
-          <template v-if="canCancel(booking) || cancelError[booking.booking_id]" #actions>
+          <template v-if="canPay(booking) || canCancel(booking) || payError[booking.booking_id] || cancelError[booking.booking_id] || paidIds[booking.booking_id]" #actions>
+            <p v-if="payError[booking.booking_id]" class="card-error" role="alert">{{ payError[booking.booking_id] }}</p>
             <p v-if="cancelError[booking.booking_id]" class="card-error" role="alert">{{ cancelError[booking.booking_id] }}</p>
+            <span v-else-if="paidIds[booking.booking_id]" class="confirm-text">Paid</span>
+
+            <button
+              v-if="canPay(booking)"
+              type="button"
+              class="card-link"
+              :disabled="payingId === booking.booking_id"
+              @click="handlePay(booking)"
+            >
+              {{ payingId === booking.booking_id ? 'Paying…' : 'Pay now' }}
+            </button>
+
             <template v-if="confirmingId === booking.booking_id">
               <span class="confirm-text">Cancel this booking?</span>
               <button type="button" class="card-link" :disabled="cancellingId === booking.booking_id" @click="confirmingId = null">Keep it</button>
