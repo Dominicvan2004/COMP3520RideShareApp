@@ -10,6 +10,7 @@ const routes = [
   { path: '/explore', name: 'explore', component: () => import('@/views/ExploreView.vue'), meta: { title: 'Explore' } },
   { path: '/bookings', name: 'bookings', component: () => import('@/views/BookingsView.vue'), meta: { title: 'Bookings', requiresAuth: true } },
   { path: '/post-ride', name: 'post-ride', component: () => import('@/views/PostRideView.vue'), meta: { title: 'Post a ride', requiresAuth: true } },
+  { path: '/chat', name: 'chat', component: () => import('@/views/ChatView.vue'), meta: { title: 'Chat', requiresAuth: true } },
   { path: '/profile', name: 'profile', component: () => import('@/views/ProfileView.vue'), meta: { title: 'Your profile', requiresAuth: true } },
   { path: '/:pathMatch(.*)*', redirect: '/login' },
 ];
@@ -25,7 +26,7 @@ router.beforeEach((to) => {
 });
 
 router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} Â· TRU Rideshare` : 'TRU Rideshare';
+  document.title = to.meta.title ? `${to.meta.title} · TRU Rideshare` : 'TRU Rideshare';
 });
 
 export default router;

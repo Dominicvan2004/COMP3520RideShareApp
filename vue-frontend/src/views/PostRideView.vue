@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
 import PageHeading from '@/components/PageHeading.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
@@ -9,9 +9,7 @@ import { errorMessage, getProfile, postRide } from '@/api/backend';
 import { currentUser, logOut, setCurrentUser } from '@/session';
 import { icons } from '@/theme';
 
-// Post a ride (Figma 1:125) with fields from the rides table, drivers with a vehicle only
-
-const MAX_PLACE = 100; // rides.origin / rides.destination are VARCHAR(100)
+const MAX_PLACE = 100;
 
 const router = useRouter();
 const userId = currentUser.value?.user_id;
@@ -25,7 +23,7 @@ const isDriver = computed(() => (user.value.role || '').toLowerCase() === 'drive
 const canPost = computed(() => isDriver.value && !!vehicle.value);
 const vehicleLabel = computed(() => {
   const v = vehicle.value;
-  return v ? `${v.make} ${v.model} Â· ${v.year} Â· ${v.license_plate}` : '';
+  return v ? `${v.make} ${v.model} · ${v.year} · ${v.license_plate}` : '';
 });
 const seatOptions = computed(() => {
   const capacity = vehicle.value?.seats_capacity ?? 0;
@@ -40,7 +38,6 @@ function toDateValue(d) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-// Defaults: today, at the next full hour
 function defaultDeparture() {
   const d = new Date();
   d.setHours(d.getHours() + 1, 0, 0, 0);
@@ -56,6 +53,7 @@ const form = reactive({
   seats: 1,
   price: '',
 });
+const initialDeparture = { date: start.date, time: start.time };
 const today = toDateValue(new Date());
 
 async function load() {
@@ -78,12 +76,30 @@ async function load() {
 
 onMounted(load);
 
-// ---- Form ----
+// ---- Form & Unsaved Progress (TRA-27) ----
 
 const submitted = ref(false);
 const saving = ref(false);
 const saveError = ref('');
-const posted = ref(null); // the ride the backend returned
+const posted = ref(null);
+const bypassGuard = ref(false);
+
+const showUnsavedModal = ref(false);
+const pendingNavigation = ref(null);
+const modalError = ref('');
+const publishingAndLeaving = ref(false);
+
+const hasUnsavedChanges = computed(() => {
+  if (!canPost.value || posted.value || bypassGuard.value) return false;
+  return (
+    form.origin.trim() !== '' ||
+    form.destination.trim() !== '' ||
+    String(form.price ?? '').trim() !== '' ||
+    form.date !== initialDeparture.date ||
+    form.time !== initialDeparture.time ||
+    Number(form.seats) !== 1
+  );
+});
 
 const price = computed(() => (form.price === '' || form.price === null ? NaN : Number(form.price)));
 
@@ -104,13 +120,15 @@ const money = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 const summary = computed(() => {
   if (!Number.isFinite(price.value) || price.value < 0) return '';
   const seats = form.seats === 1 ? '1 seat' : `${form.seats} seats`;
-  return `${seats} Ã— ${money(price.value)} = ${money(price.value * form.seats)} in shared travel costs`;
+  return `${seats} × ${money(price.value)} = ${money(price.value * form.seats)} in shared travel costs`;
 });
 
-async function publish() {
+async function submitRideToBackend() {
   submitted.value = true;
   saveError.value = '';
-  if (errors.value.length) return;
+  modalError.value = '';
+  if (errors.value.length) return null;
+
   saving.value = true;
   const result = await postRide({
     driver_id: userId,
@@ -121,18 +139,67 @@ async function publish() {
     price_per_seat: Math.round(price.value * 100) / 100,
   });
   saving.value = false;
+
   if (result.ok) {
     posted.value = result.data;
-  } else {
-    saveError.value = errorMessage(result, "Couldn't publish your ride.");
+    return result.data;
+  }
+
+  const msg = errorMessage(result, "Couldn't publish your ride.");
+  saveError.value = msg;
+  modalError.value = msg;
+  return null;
+}
+
+async function publish() {
+  await submitRideToBackend();
+}
+
+function proceedToTarget(target) {
+  bypassGuard.value = true;
+  showUnsavedModal.value = false;
+  const dest = target;
+  pendingNavigation.value = null;
+  if (dest) {
+    router.push(dest);
   }
 }
+
+function leaveWithoutSaving() {
+  proceedToTarget(pendingNavigation.value);
+}
+
+async function publishAndLeave() {
+  publishingAndLeaving.value = true;
+  const created = await submitRideToBackend();
+  publishingAndLeaving.value = false;
+  if (created) {
+    proceedToTarget(pendingNavigation.value ?? { name: 'explore' });
+  }
+}
+
+function stayOnPage() {
+  showUnsavedModal.value = false;
+  pendingNavigation.value = null;
+  modalError.value = '';
+}
+
+onBeforeRouteLeave((to) => {
+  if (!hasUnsavedChanges.value) return true;
+  pendingNavigation.value = to.fullPath || to.name || { name: 'explore' };
+  modalError.value = '';
+  showUnsavedModal.value = true;
+  return false;
+});
 
 function postAnother() {
   const next = defaultDeparture();
   Object.assign(form, { origin: '', destination: '', date: next.date, time: next.time, seats: 1, price: '' });
+  initialDeparture.date = next.date;
+  initialDeparture.time = next.time;
   submitted.value = false;
   posted.value = null;
+  bypassGuard.value = false;
 }
 
 const postedWhen = computed(() => {
@@ -153,14 +220,13 @@ const postedWhen = computed(() => {
         subtitle="Get help with gas, good company and new connections."
       />
 
-      <p v-if="loading" class="muted" role="status">Loadingâ€¦</p>
+      <p v-if="loading" class="muted" role="status">Loading…</p>
 
       <p v-else-if="loadError" class="error banner" role="alert">
         {{ loadError }}
         <button type="button" class="link" @click="load">Try again</button>
       </p>
 
-      <!-- Passengers, and drivers who haven't added a vehicle yet -->
       <section v-else-if="!canPost" class="notice">
         <img :src="icons.carFront" alt="" class="notice-icon" />
         <div class="notice-text">
@@ -176,13 +242,12 @@ const postedWhen = computed(() => {
         <RouterLink :to="{ name: 'profile' }" class="notice-link">Go to profile</RouterLink>
       </section>
 
-      <!-- Posted -->
       <section v-else-if="posted" class="notice done" role="status">
         <div class="notice-text">
           <h2 class="notice-title">Your ride is posted</h2>
-          <p class="ride-route">{{ posted.origin }} â†’ {{ posted.destination }}</p>
+          <p class="ride-route">{{ posted.origin }} ? {{ posted.destination }}</p>
           <p class="muted">
-            {{ postedWhen }} Â· {{ posted.available_seats === 1 ? '1 seat' : `${posted.available_seats} seats` }} Â·
+            {{ postedWhen }} · {{ posted.available_seats === 1 ? '1 seat' : `${posted.available_seats} seats` }} ·
             {{ money(posted.price_per_seat) }} per seat
           </p>
         </div>
@@ -265,9 +330,31 @@ const postedWhen = computed(() => {
             <li v-for="e in errors" :key="e">{{ e }}</li>
           </ul>
           <p v-if="saveError" class="error" role="alert">{{ saveError }}</p>
-          <PrimaryButton type="submit" :title="saving ? 'Publishingâ€¦' : 'Publish ride'" :icon="icons.arrowUpRight" :disabled="saving" />
+          <PrimaryButton type="submit" :title="saving ? 'Publishing…' : 'Publish ride'" :icon="icons.arrowUpRight" :disabled="saving" />
         </div>
       </form>
+
+      <div v-if="showUnsavedModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="unsaved-title">
+        <div class="modal-card">
+          <h2 id="unsaved-title" class="modal-title">Unsaved progress</h2>
+          <p class="muted">You have unfinished ride details. Would you like to publish before leaving or leave without saving?</p>
+          <ul v-if="submitted && errors.length" class="errors" role="alert">
+            <li v-for="e in errors" :key="e">{{ e }}</li>
+          </ul>
+          <p v-if="modalError" class="error" role="alert">{{ modalError }}</p>
+          <div class="modal-actions">
+            <button type="button" class="modal-btn secondary" :disabled="publishingAndLeaving" @click="leaveWithoutSaving">
+              Leave without saving
+            </button>
+            <button type="button" class="modal-btn primary" :disabled="publishingAndLeaving" @click="publishAndLeave">
+              {{ publishingAndLeaving ? 'Publishing…' : 'Publish and leave' }}
+            </button>
+            <button type="button" class="modal-btn ghost" :disabled="publishingAndLeaving" @click="stayOnPage">
+              Stay on page
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </AppLayout>
 </template>
@@ -354,13 +441,11 @@ const postedWhen = computed(() => {
   color: var(--color-muted);
 }
 
-/* The calendar/clock pickers stay clickable but the field's own icon replaces the browser's */
 .input-text::-webkit-calendar-picker-indicator {
   opacity: 0;
   cursor: pointer;
 }
 
-/* No spinner arrows on the price field */
 .input-text[type='number'] {
   -moz-appearance: textfield;
   appearance: textfield;
@@ -503,6 +588,67 @@ const postedWhen = computed(() => {
 .done-actions {
   display: grid;
   gap: 10px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: var(--weight-semibold);
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.modal-btn {
+  padding: 10px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.modal-btn.primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.modal-btn.secondary {
+  background: transparent;
+  color: var(--color-text);
+}
+
+.modal-btn.ghost {
+  background: transparent;
+  color: var(--color-muted);
 }
 
 @media (min-width: 600px) {
