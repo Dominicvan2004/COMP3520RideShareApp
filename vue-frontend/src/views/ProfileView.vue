@@ -55,7 +55,9 @@ const initials = computed(() =>
 );
 const vehicleSummary = computed(() => {
   const v = vehicle.value;
-  if (!v) return '';
+  if (!v) {
+    return '';
+  }
   const seats = v.seats_capacity === 1 ? '1 seat' : `${v.seats_capacity} seats`;
   return `${v.make} ${v.model} · ${v.year} · ${v.license_plate} · ${seats}`;
 });
@@ -101,7 +103,9 @@ function pickPicture() {
 async function onPictureChosen(event) {
   const file = event.target.files?.[0];
   event.target.value = '';
-  if (!file) return;
+  if (!file) {
+    return;
+  }
   if (!file.type.startsWith('image/')) {
     pfpError.value = 'Choose an image file.';
     return;
@@ -127,14 +131,19 @@ async function removePicture() {
   pfpError.value = '';
   const result = await removeProfilePicture(userId);
   pfpBusy.value = false;
-  if (result.ok) setPicture(false);
-  else pfpError.value = errorMessage(result, "Couldn't remove your picture.");
+  if (result.ok) {
+    setPicture(false);
+  } else {
+    pfpError.value = errorMessage(result, "Couldn't remove your picture.");
+  }
 }
 
 function setPicture(hasPfp) {
   pfpVersion.value = Date.now();
   pfpBroken.value = false;
-  if (profile.value) profile.value.user.has_pfp = hasPfp;
+  if (profile.value) {
+    profile.value.user.has_pfp = hasPfp;
+  }
   setCurrentUser({ ...user.value, has_pfp: hasPfp });
 }
 
@@ -183,21 +192,29 @@ const vehicleNeeded = computed(() => form.role === 'driver' || vehicleStarted.va
 
 const errors = computed(() => {
   const list = [];
-  if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) list.push('Enter a valid email address.');
+  if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
+    list.push('Enter a valid email address.');
+  }
   if (!/^\d{10,11}$/.test(phoneDigits.value)) {
     list.push('Enter a phone number with 10 or 11 digits.');
   }
   if (form.role === 'driver' && !vehicleStarted.value) {
     list.push('Drivers need to add their vehicle.');
   } else if (vehicleNeeded.value) {
-    if (!form.make.trim()) list.push('Enter the vehicle make.');
-    if (!form.model.trim()) list.push('Enter the vehicle model.');
+    if (!form.make.trim()) {
+      list.push('Enter the vehicle make.');
+    }
+    if (!form.model.trim()) {
+      list.push('Enter the vehicle model.');
+    }
     const year = Number(form.year);
     if (!Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR) {
       list.push(`Enter a vehicle year between ${MIN_YEAR} and ${MAX_YEAR}.`);
     }
     const plate = form.plate.trim();
-    if (plate.length < 2 || plate.length > 10) list.push('Enter a license plate (2 to 10 characters).');
+    if (plate.length < 2 || plate.length > 10) {
+      list.push('Enter a license plate (2 to 10 characters).');
+    }
     const seats = Number(form.seats);
     if (!Number.isInteger(seats) || seats < 1 || seats > MAX_SEATS) {
       list.push(`Enter the number of passenger seats (1 to ${MAX_SEATS}).`);
@@ -209,7 +226,9 @@ const errors = computed(() => {
 async function save() {
   submitted.value = true;
   saveError.value = '';
-  if (errors.value.length) return;
+  if (errors.value.length) {
+    return;
+  }
   const body = {
     tru_email: form.email.trim(),
     phone_number: phoneDigits.value,

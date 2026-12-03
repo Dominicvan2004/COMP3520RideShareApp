@@ -22,8 +22,11 @@ export function setCurrentUser(user) {
     currentUser.value = rest;
   }
   try {
-    if (currentUser.value) localStorage.setItem(KEY, JSON.stringify(currentUser.value));
-    else localStorage.removeItem(KEY);
+    if (currentUser.value) {
+      localStorage.setItem(KEY, JSON.stringify(currentUser.value));
+    } else {
+      localStorage.removeItem(KEY);
+    }
   } catch {
     // storage blocked: the user just stays signed in until the tab closes
   }

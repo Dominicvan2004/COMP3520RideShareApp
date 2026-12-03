@@ -7,11 +7,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlmodel import create_engine, SQLModel
 from database.schemas import *
 from database.queries import db_connection
+from database.passwords import hash_password
 import uvicorn
 
 dbengine = create_engine("sqlite:///database/database.db")
 SQLModel.metadata.create_all(dbengine)
 con = db_connection(engine=dbengine)
+con.hash_plaintext_passwords()  # one-time upgrade of rows saved before passwords were hashed
 
 app = FastAPI()
 
@@ -28,7 +30,7 @@ def add_user(entry: UserCreate):
     if not entry.phone_number.isdigit():
         raise HTTPException(status_code=422, detail="Phone number must be 10 or 11 digits.")
     try:
-        user = con.add(table=User(**entry.model_dump()))
+        user = con.add(table=User(**entry.model_dump(exclude={"password"}), password=hash_password(entry.password)))
     except IntegrityError:
         raise HTTPException(status_code=409, detail="An account with that email already exists.")
     return user.model_dump(exclude={"pfp", "password"})
@@ -58,18 +60,15 @@ def add_ride(entry: RideCreate):
     ride = con.add(table=Rides(vehicle_id=vehicle.vehicle_id, **entry.model_dump()))
     return ride
 
-# pfp is left out since raw bytes can't be sent as JSON (GET /users/{id}/pfp serves it)
-@app.get("/login/{tru_email}/{password}", response_model_exclude={"pfp"})
+# pfp is left out since raw bytes can't be sent as JSON (GET /users/{id}/pfp serves it), and the password hash never leaves the server
+@app.get("/login/{tru_email}/{password}", response_model_exclude={"pfp", "password"})
 def get_user(tru_email: str, password: str) -> User:
-    try: 
-        res = con.login(
-            email=tru_email,
-            password=password
-        )
-    except:
-        pass
-
-    print(res)
+    res = con.login(
+        email=tru_email.strip(),
+        password=password
+    )
+    if res is None:
+        raise HTTPException(status_code=401, detail="That email and password don't match an account.")
     return res
 
 # All rides for Explore, soonest first, with seats_left, driver and vehicle added

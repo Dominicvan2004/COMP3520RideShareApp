@@ -8,7 +8,7 @@ class User(SQLModel, table=True):
     user_id: int = Field(primary_key=True, max_digits=2) #max digits 2 as this is simply a proof of concept
     full_name: str = Field(min_length=1, max_length=50)
     tru_email: str = Field(unique=True, min_length=1, max_length=254)
-    password: str = Field(min_length=8, max_length=15,)
+    password: str = Field(min_length=60, max_length=60)  # bcrypt hash, never the plain password
     phone_number: str = Field(min_length=10, max_length=11)
     role: str = Field(min_length=1, max_length=10)
 
