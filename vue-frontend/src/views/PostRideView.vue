@@ -94,6 +94,15 @@ const bypassLeaveGuard = ref(false);
 
 const price = computed(() => (form.price === '' || form.price === null ? NaN : Number(form.price)));
 
+const money = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+const summary = computed(() => {
+  if (!Number.isFinite(price.value) || price.value < 0) {
+    return '';
+  }
+  const seats = form.seats === 1 ? '1 seat' : `${form.seats} seats`;
+  return `${seats} × ${money(price.value)} = ${money(price.value * form.seats)} in shared travel costs`;
+});
+
 const errors = computed(() => {
   const list = [];
   if (!form.origin.trim()) {
