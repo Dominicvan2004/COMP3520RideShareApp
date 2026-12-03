@@ -55,7 +55,7 @@ rating = Ratings(
     comment = "very nice :)"
 )
 
-#create connection
+#create connection to our moc database
 dbengine = create_engine("sqlite://")
 SQLModel.metadata.create_all(dbengine)
 test_con = db_connection(engine=dbengine)
