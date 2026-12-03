@@ -65,7 +65,7 @@ describe('PostRideView', () => {
     for (const id of ['#origin', '#destination', '#date', '#time', '#seats', '#price']) {
       expect(wrapper.find(id).exists()).toBe(true);
     }
-    expect(wrapper.text()).toContain('Honda Civic · 2019 · XL119D');
+    expect(wrapper.text()).toContain('Honda Civic Â· 2019 Â· XL119D');
     expect(wrapper.text()).toContain('Publish ride');
   });
 
@@ -135,7 +135,7 @@ describe('PostRideView', () => {
     const wrapper = await mountPage();
 
     await fillForm(wrapper);
-    expect(wrapper.text()).toContain('2 seats × $6 = $12');
+    expect(wrapper.text()).toContain('2 seats ï¿½ $6 = $12');
     await submit(wrapper);
 
     expect(postRide).toHaveBeenCalledWith({
