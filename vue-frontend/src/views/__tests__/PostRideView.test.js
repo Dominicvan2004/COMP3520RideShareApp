@@ -135,7 +135,7 @@ describe('PostRideView', () => {
     const wrapper = await mountPage();
 
     await fillForm(wrapper);
-    expect(wrapper.text()).toContain('2 seats � $6 = $12');
+    expect(wrapper.text()).toContain('2 seats × $6 = $12');
     await submit(wrapper);
 
     expect(postRide).toHaveBeenCalledWith({
