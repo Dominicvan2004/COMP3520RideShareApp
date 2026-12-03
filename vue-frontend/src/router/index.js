@@ -11,6 +11,7 @@ const routes = [
   { path: '/bookings', name: 'bookings', component: () => import('@/views/BookingsView.vue'), meta: { title: 'Bookings', requiresAuth: true } },
   { path: '/post-ride', name: 'post-ride', component: () => import('@/views/PostRideView.vue'), meta: { title: 'Post a ride', requiresAuth: true } },
   { path: '/profile', name: 'profile', component: () => import('@/views/ProfileView.vue'), meta: { title: 'Your profile', requiresAuth: true } },
+  { path: '/driver-admin', name: 'driver-admin', component: () => import('@/views/DriverAdminView.vue'), meta: { title: 'Driver Verification', requiresAuth: true } },
   { path: '/:pathMatch(.*)*', redirect: '/login' },
 ];
 
