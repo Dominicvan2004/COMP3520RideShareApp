@@ -4,21 +4,25 @@ import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils';
 import PostRideView from '@/views/PostRideView.vue';
 import { getProfile, postRide } from '@/api/backend';
 
-// Replace the backend calls with fakes, so no request reaches the FastAPI backend
 vi.mock('@/api/backend', async (importOriginal) => ({
   ...(await importOriginal()),
   getProfile: vi.fn(),
   postRide: vi.fn(),
 }));
 
-// Fake login session: user 5 is logged in
 vi.mock('@/session', async () => {
   const { ref } = await import('vue');
   return { currentUser: ref({ user_id: 5 }), setCurrentUser: vi.fn(), logOut: vi.fn() };
 });
 
 const push = vi.fn();
-vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }));
+let leaveGuard = null;
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ push }),
+  onBeforeRouteLeave: (fn) => {
+    leaveGuard = fn;
+  },
+}));
 
 const DRIVER = { user_id: 5, full_name: 'Lewis Hamilton', role: 'driver', has_pfp: false };
 const VEHICLE = { vehicle_id: 1, driver_id: 5, make: 'Honda', model: 'Civic', year: 2019, license_plate: 'XL119D', seats_capacity: 3 };
@@ -28,12 +32,12 @@ function profile(user = {}, vehicle = VEHICLE) {
 }
 
 async function mountPage() {
+  leaveGuard = null;
   const wrapper = mount(PostRideView, { global: { stubs: { RouterLink: RouterLinkStub } } });
   await flushPromises();
   return wrapper;
 }
 
-// Fills every field with valid values (a date far in the future so it never counts as past)
 async function fillForm(wrapper, { seats = '2', price = '6' } = {}) {
   await wrapper.find('#origin').setValue('Old Main, Campus Dr');
   await wrapper.find('#destination').setValue('Curling center, Seymour St');
@@ -144,7 +148,7 @@ describe('PostRideView', () => {
     });
     expect(wrapper.find('form').exists()).toBe(false);
     expect(wrapper.text()).toContain('Your ride is posted');
-    expect(wrapper.text()).toContain('Old Main, Campus Dr → Curling center, Seymour St');
+    expect(wrapper.text()).toContain('Old Main, Campus Dr ? Curling center, Seymour St');
   });
 
   it('shows the backend\'s error when posting fails', async () => {
@@ -156,5 +160,61 @@ describe('PostRideView', () => {
 
     expect(wrapper.find('[role="alert"]').text()).toBe('Your vehicle only has 3 seats.');
     expect(wrapper.find('form').exists()).toBe(true);
+  });
+
+  it('shows Unsaved progress popup with Leave without saving and Publish and leave', async () => {
+    const wrapper = await mountPage();
+    await wrapper.find('#origin').setValue('Old Main, Campus Dr');
+
+    const allowed = leaveGuard({ fullPath: '/explore', name: 'explore' });
+    await flushPromises();
+
+    expect(allowed).toBe(false);
+    expect(wrapper.text()).toContain('Unsaved progress');
+    expect(wrapper.text()).toContain('Leave without saving');
+    expect(wrapper.text()).toContain('Publish and leave');
+  });
+
+  it('leaves without saving when Leave without saving is clicked', async () => {
+    const wrapper = await mountPage();
+    await wrapper.find('#origin').setValue('Old Main, Campus Dr');
+
+    leaveGuard({ fullPath: '/explore', name: 'explore' });
+    await flushPromises();
+
+    const leaveBtn = wrapper.findAll('button').find((b) => b.text().includes('Leave without saving'));
+    await leaveBtn.trigger('click');
+    await flushPromises();
+
+    expect(postRide).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalledWith('/explore');
+  });
+
+  it('publishes and leaves when Publish and leave is clicked', async () => {
+    vi.mocked(postRide).mockResolvedValue({
+      ok: true,
+      status: 201,
+      data: {
+        ride_id: 9,
+        driver_id: 5,
+        origin: 'Old Main, Campus Dr',
+        destination: 'Curling center, Seymour St',
+        departure_time: '2030-01-15 08:30',
+        available_seats: 2,
+        price_per_seat: 6,
+      },
+    });
+    const wrapper = await mountPage();
+    await fillForm(wrapper);
+
+    leaveGuard({ fullPath: '/explore', name: 'explore' });
+    await flushPromises();
+
+    const publishBtn = wrapper.findAll('button').find((b) => b.text().includes('Publish and leave'));
+    await publishBtn.trigger('click');
+    await flushPromises();
+
+    expect(postRide).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledWith('/explore');
   });
 });

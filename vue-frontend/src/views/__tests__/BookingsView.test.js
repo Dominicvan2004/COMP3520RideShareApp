@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount, flushPromises, RouterLinkStub, enableAutoUnmount } from '@vue/test-utils';
 
 import BookingsView from '@/views/BookingsView.vue';
-import { cancelBooking, getBookings, getTrips } from '@/api/backend';
+import { cancelBooking, getBookings, getTrips, payBooking } from '@/api/backend';
 import { currentUser } from '@/session';
 
 // Fake API calls, so no request reaches the FastAPI backend
@@ -11,6 +11,7 @@ vi.mock('@/api/backend', async (importOriginal) => ({
   getBookings: vi.fn(),
   getTrips: vi.fn(),
   cancelBooking: vi.fn(),
+  payBooking: vi.fn(),
 }));
 
 vi.mock('@/session', async () => {
@@ -113,6 +114,34 @@ describe('BookingsView (passenger)', () => {
     expect(cancelled.text()).toContain('Cancelled');
     expect(past.text()).toContain('Completed');
     expect(wrapper.findAll('button').some((b) => b.text() === 'Cancel booking')).toBe(false);
+  });
+
+  it('pays for an upcoming booking using a card token', async () => {
+    vi.mocked(payBooking).mockResolvedValue(ok({ ok: true }));
+    const wrapper = await mountBookings();
+
+    const firstCard = wrapper.findAll('article')[0];
+    await firstCard.findAll('button').find((b) => b.text() === 'Pay now').trigger('click');
+    await flushPromises();
+
+    expect(payBooking).toHaveBeenCalledWith({
+      booking_id: 12,
+      passenger_id: 6,
+      payment_method_id: 'pm_card_visa',
+    });
+    expect(firstCard.text()).toContain('Paid');
+  });
+
+  it('shows an error if payment fails', async () => {
+    vi.mocked(payBooking).mockResolvedValue({ ok: false, status: 400, data: { detail: 'Card declined.' } });
+    const wrapper = await mountBookings();
+
+    const firstCard = wrapper.findAll('article')[0];
+    await firstCard.findAll('button').find((b) => b.text() === 'Pay now').trigger('click');
+    await flushPromises();
+
+    expect(firstCard.find('[role="alert"]').text()).toBe('Card declined.');
+    expect(firstCard.text()).not.toContain('Paid');
   });
 
   it('cancels a booking after asking', async () => {

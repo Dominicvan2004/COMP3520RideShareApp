@@ -108,3 +108,11 @@ export function describe({ ok, status, data }) {
   const body = typeof data === 'string' ? data : JSON.stringify(data);
   return `${ok ? 'Success' : 'Failed'}${status ? ` (${status})` : ''}: ${body || 'no response body'}`;
 }
+
+// POST /pay_booking  body: { booking_id, passenger_id, payment_method_id }
+export function payBooking({ booking_id, passenger_id, payment_method_id }) {
+  return request('/pay_booking', {
+    method: 'POST',
+    body: JSON.stringify({ booking_id, passenger_id, payment_method_id }),
+  });
+}

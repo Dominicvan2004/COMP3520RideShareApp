@@ -6,6 +6,7 @@ const tabs = [
   { key: 'explore', label: 'Explore', to: { name: 'explore' }, icons: tabIcons.explore },
   { key: 'bookings', label: 'Bookings', to: { name: 'bookings' }, icons: tabIcons.bookings },
   { key: 'post-ride', label: 'Post a ride', to: { name: 'post-ride' }, icons: tabIcons.postRide },
+  { key: 'chat', label: 'Chat', to: { name: 'chat' }, icons: tabIcons.explore },
   { key: 'profile', label: 'Profile', to: { name: 'profile' }, icons: tabIcons.profile },
 ];
 </script>

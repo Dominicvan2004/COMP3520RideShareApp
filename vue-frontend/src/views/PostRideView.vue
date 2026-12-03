@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
 import PageHeading from '@/components/PageHeading.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
@@ -85,9 +85,23 @@ onMounted(load);
 const submitted = ref(false);
 const saving = ref(false);
 const saveError = ref('');
+const modalError = ref('');
 const posted = ref(null); // the ride the backend returned
 
+const showUnsavedModal = ref(false);
+const pendingNavigationTarget = ref(null);
+const bypassLeaveGuard = ref(false);
+
 const price = computed(() => (form.price === '' || form.price === null ? NaN : Number(form.price)));
+
+const money = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+const summary = computed(() => {
+  if (!Number.isFinite(price.value) || price.value < 0) {
+    return '';
+  }
+  const seats = form.seats === 1 ? '1 seat' : `${form.seats} seats`;
+  return `${seats} × ${money(price.value)} = ${money(price.value * form.seats)} in shared travel costs`;
+});
 
 const errors = computed(() => {
   const list = [];
@@ -108,20 +122,47 @@ const errors = computed(() => {
   return list;
 });
 
-const money = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
-const summary = computed(() => {
-  if (!Number.isFinite(price.value) || price.value < 0) {
-    return '';
-  }
-  const seats = form.seats === 1 ? '1 seat' : `${form.seats} seats`;
-  return `${seats} × ${money(price.value)} = ${money(price.value * form.seats)} in shared travel costs`;
+const isDirty = computed(() => {
+  if (posted.value) return false;
+  return Boolean(form.origin.trim() || form.destination.trim() || form.price !== '');
 });
 
-async function publish() {
+onBeforeRouteLeave((to) => {
+  if (bypassLeaveGuard.value) {
+    bypassLeaveGuard.value = false;
+    return true;
+  }
+  if (canPost.value && isDirty.value) {
+    pendingNavigationTarget.value = to.fullPath ?? to;
+    showUnsavedModal.value = true;
+    return false;
+  }
+  return true;
+});
+
+function leaveWithoutSaving() {
+  const target = pendingNavigationTarget.value;
+  showUnsavedModal.value = false;
+  pendingNavigationTarget.value = null;
+  modalError.value = '';
+  bypassLeaveGuard.value = true;
+  if (target) {
+    router.push(target);
+  }
+}
+
+function cancelLeave() {
+  showUnsavedModal.value = false;
+  pendingNavigationTarget.value = null;
+  modalError.value = '';
+}
+
+async function submitRideToBackend() {
   submitted.value = true;
   saveError.value = '';
+  modalError.value = '';
   if (errors.value.length) {
-    return;
+    return false;
   }
   saving.value = true;
   const result = await postRide({
@@ -135,8 +176,28 @@ async function publish() {
   saving.value = false;
   if (result.ok) {
     posted.value = result.data;
+    return true;
   } else {
     saveError.value = errorMessage(result, "Couldn't publish your ride.");
+    modalError.value = saveError.value;
+    return false;
+  }
+}
+
+async function publish() {
+  await submitRideToBackend();
+}
+
+async function publishAndLeave() {
+  const ok = await submitRideToBackend();
+  if (ok) {
+    const target = pendingNavigationTarget.value;
+    showUnsavedModal.value = false;
+    pendingNavigationTarget.value = null;
+    bypassLeaveGuard.value = true;
+    if (target) {
+      router.push(target);
+    }
   }
 }
 
@@ -145,6 +206,7 @@ function postAnother() {
   Object.assign(form, { origin: '', destination: '', date: next.date, time: next.time, seats: 1, price: '' });
   submitted.value = false;
   posted.value = null;
+  bypassLeaveGuard.value = false;
 }
 
 const postedWhen = computed(() => {
@@ -196,7 +258,7 @@ const postedWhen = computed(() => {
       <section v-else-if="posted" class="notice done" role="status">
         <div class="notice-text">
           <h2 class="notice-title">Your ride is posted</h2>
-          <p class="ride-route">{{ posted.origin }} → {{ posted.destination }}</p>
+          <p class="ride-route">{{ posted.origin }} ? {{ posted.destination }}</p>
           <p class="muted">
             {{ postedWhen }} · {{ posted.available_seats === 1 ? '1 seat' : `${posted.available_seats} seats` }} ·
             {{ money(posted.price_per_seat) }} per seat
@@ -284,6 +346,19 @@ const postedWhen = computed(() => {
           <PrimaryButton type="submit" :title="saving ? 'Publishing…' : 'Publish ride'" :icon="icons.arrowUpRight" :disabled="saving" />
         </div>
       </form>
+
+      <div v-if="showUnsavedModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="unsaved-modal-title">
+        <div class="modal-card">
+          <h3 id="unsaved-modal-title" class="modal-title">Unsaved progress</h3>
+          <p class="modal-body">You have unsaved ride details. Would you like to publish before leaving or leave without saving?</p>
+          <p v-if="modalError" class="error" role="alert">{{ modalError }}</p>
+          <div class="modal-actions">
+            <button type="button" class="modal-btn secondary" @click="leaveWithoutSaving">Leave without saving</button>
+            <button type="button" class="modal-btn primary" :disabled="saving" @click="publishAndLeave">Publish and leave</button>
+            <button type="button" class="modal-btn text" @click="cancelLeave">Cancel</button>
+          </div>
+        </div>
+      </div>
     </div>
   </AppLayout>
 </template>
@@ -519,6 +594,76 @@ const postedWhen = computed(() => {
 .done-actions {
   display: grid;
   gap: 10px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+
+.modal-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 20px;
+  max-width: 420px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.modal-body {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-muted);
+  line-height: 1.4;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.modal-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  border: none;
+}
+
+.modal-btn.primary {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.modal-btn.secondary {
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.modal-btn.text {
+  background: transparent;
+  color: var(--color-muted);
 }
 
 @media (min-width: 600px) {
