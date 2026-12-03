@@ -34,19 +34,32 @@ const phoneDigits = computed(() => phone.value.replace(/\D/g, ''));
 const passwordOk = computed(() => password.value.length >= 8 && password.value.length <= 15 && /\d/.test(password.value));
 const errors = computed(() => {
   const list = [];
-  if (!fullName.value.trim()) list.push('Enter your full name.');
-  else if (fullName.value.trim().length > 50) list.push('Your name can be at most 50 characters.');
-  if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) list.push('Enter a valid email address.');
-  if (!/^\d{10,11}$/.test(phoneDigits.value)) list.push('Enter a phone number with 10 or 11 digits.');
-  if (!passwordOk.value) list.push('Your password needs 8 to 15 characters, including a number.');
-  if (!agreed.value) list.push('Agree to the Terms of service and Privacy policy to continue.');
+  if (!fullName.value.trim()) {
+    list.push('Enter your full name.');
+  } else if (fullName.value.trim().length > 50) {
+    list.push('Your name can be at most 50 characters.');
+  }
+  if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) {
+    list.push('Enter a valid email address.');
+  }
+  if (!/^\d{10,11}$/.test(phoneDigits.value)) {
+    list.push('Enter a phone number with 10 or 11 digits.');
+  }
+  if (!passwordOk.value) {
+    list.push('Your password needs 8 to 15 characters, including a number.');
+  }
+  if (!agreed.value) {
+    list.push('Agree to the Terms of service and Privacy policy to continue.');
+  }
   return list;
 });
 
 async function submit() {
   submitted.value = true;
   serverError.value = '';
-  if (errors.value.length) return;
+  if (errors.value.length) {
+    return;
+  }
   loading.value = true;
   // POST /add creates the user and returns it, so they're logged in straight away
   const result = await signUp({

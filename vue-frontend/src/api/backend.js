@@ -90,10 +90,16 @@ export function removeProfilePicture(userId) {
 
 // The backend's error message ({ detail }) when there is one, otherwise the fallback
 export function errorMessage({ status, data }, fallback) {
-  if (status === 0) return "Couldn't reach the server. Check that the backend is running.";
+  if (status === 0) {
+    return "Couldn't reach the server. Check that the backend is running.";
+  }
   const detail = data && data.detail;
-  if (typeof detail === 'string') return detail;
-  if (Array.isArray(detail) && detail[0]?.msg) return detail[0].msg;
+  if (typeof detail === 'string') {
+    return detail;
+  }
+  if (Array.isArray(detail) && detail[0]?.msg) {
+    return detail[0].msg;
+  }
   return fallback;
 }
 

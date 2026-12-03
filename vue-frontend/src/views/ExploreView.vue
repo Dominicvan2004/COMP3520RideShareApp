@@ -56,7 +56,9 @@ const bookErrors = ref({}); // ride_id -> message
 
 // Marks the rides the passenger already booked, so their cards say "Booked"
 async function loadBooked() {
-  if (!currentUser.value || !isPassenger.value) return;
+  if (!currentUser.value || !isPassenger.value) {
+    return;
+  }
   const result = await getBookings(currentUser.value.user_id);
   if (result.ok && Array.isArray(result.data)) {
     bookedRideIds.value = new Set(
@@ -105,7 +107,9 @@ const hasFilters = computed(
 
 const today = toDateValue(new Date());
 const dateLabel = computed(() => {
-  if (!date.value) return 'Any date';
+  if (!date.value) {
+    return 'Any date';
+  }
   const day = parseDeparture(`${date.value} 00:00`).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
   return date.value === today ? `Today, ${day}` : day;
 });
@@ -116,7 +120,9 @@ const filtersLabel = computed(() => {
   return count ? `Filters (${count})` : 'Filters';
 });
 const countLabel = computed(() => {
-  if (loading.value || loadError.value) return '';
+  if (loading.value || loadError.value) {
+    return '';
+  }
   return results.value.length === 1 ? '1 ride' : `${results.value.length} rides`;
 });
 

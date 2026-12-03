@@ -67,7 +67,9 @@ async function load() {
     user.value = result.data.user;
     vehicle.value = result.data.vehicle;
     setCurrentUser(result.data.user);
-    if (vehicle.value) form.seats = Math.min(form.seats, vehicle.value.seats_capacity) || 1;
+    if (vehicle.value) {
+      form.seats = Math.min(form.seats, vehicle.value.seats_capacity) || 1;
+    }
   } else if (result.status === 404) {
     logOut();
     router.push({ name: 'login' });
@@ -89,20 +91,28 @@ const price = computed(() => (form.price === '' || form.price === null ? NaN : N
 
 const errors = computed(() => {
   const list = [];
-  if (!form.origin.trim()) list.push('Enter a pickup location.');
-  if (!form.destination.trim()) list.push('Enter a destination.');
+  if (!form.origin.trim()) {
+    list.push('Enter a pickup location.');
+  }
+  if (!form.destination.trim()) {
+    list.push('Enter a destination.');
+  }
   if (!form.date || !form.time) {
     list.push('Choose a departure date and time.');
   } else if (new Date(`${form.date}T${form.time}`) <= new Date()) {
     list.push('Departure time must be in the future.');
   }
-  if (!Number.isFinite(price.value) || price.value < 0) list.push('Enter a price per seat ($0 or more).');
+  if (!Number.isFinite(price.value) || price.value < 0) {
+    list.push('Enter a price per seat ($0 or more).');
+  }
   return list;
 });
 
 const money = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 const summary = computed(() => {
-  if (!Number.isFinite(price.value) || price.value < 0) return '';
+  if (!Number.isFinite(price.value) || price.value < 0) {
+    return '';
+  }
   const seats = form.seats === 1 ? '1 seat' : `${form.seats} seats`;
   return `${seats} × ${money(price.value)} = ${money(price.value * form.seats)} in shared travel costs`;
 });
@@ -110,7 +120,9 @@ const summary = computed(() => {
 async function publish() {
   submitted.value = true;
   saveError.value = '';
-  if (errors.value.length) return;
+  if (errors.value.length) {
+    return;
+  }
   saving.value = true;
   const result = await postRide({
     driver_id: userId,
@@ -136,9 +148,13 @@ function postAnother() {
 }
 
 const postedWhen = computed(() => {
-  if (!posted.value) return '';
+  if (!posted.value) {
+    return '';
+  }
   const d = new Date(posted.value.departure_time.replace(' ', 'T'));
-  if (Number.isNaN(d.getTime())) return posted.value.departure_time;
+  if (Number.isNaN(d.getTime())) {
+    return posted.value.departure_time;
+  }
   const day = d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
   const time = d.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
   return `${day}, ${time}`;

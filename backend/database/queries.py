@@ -1,6 +1,7 @@
 from sqlmodel import select, SQLModel, Session, func
 from sqlalchemy import Engine
 from database.schemas import *
+from database.passwords import hash_password, verify_password, is_hashed
 from numpy import average
 
 
@@ -26,13 +27,26 @@ class db_connection():
             session.refresh(table)
             return table
 
-    def login(self, email:str, password:str )->User:
+    def login(self, email:str, password:str )->User | None:
         #auhtor: Dominic Van Nus
+        # Looks the user up by email then checks the password against its bcrypt hash, None if either is wrong
         with Session(self.engine) as session:
-            statement = select(User).where(User.tru_email == email, User.password == password)
-            res = session.exec(statement)
+            statement = select(User).where(User.tru_email == email)
+            user = session.exec(statement).first()
 
-            return(res.one())
+            if user is None or not verify_password(password, user.password):
+                return None
+            return user
+
+    def hash_plaintext_passwords(self) -> int:
+        # Hashes any password still stored in plain text from before hashing was added, returns how many
+        with Session(self.engine) as session:
+            users = [u for u in session.exec(select(User)).all() if not is_hashed(u.password)]
+            for user in users:
+                user.password = hash_password(user.password)
+                session.add(user)
+            session.commit()
+            return len(users)
 
     def average_rating(self, user: User) -> float:
         #auhtor: Dominic Van Nus

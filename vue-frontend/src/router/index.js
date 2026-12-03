@@ -21,7 +21,9 @@ const router = createRouter({
 
 // Pages marked requiresAuth need a logged-in user (see session.js)
 router.beforeEach((to) => {
-  if (to.meta.requiresAuth && !currentUser.value) return { name: 'login' };
+  if (to.meta.requiresAuth && !currentUser.value) {
+    return { name: 'login' };
+  }
 });
 
 router.afterEach((to) => {

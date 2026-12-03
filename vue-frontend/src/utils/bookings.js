@@ -14,7 +14,9 @@ export function isCancelled(booking) {
 
 // Card badge: cancelled, completed (ride left) or confirmed
 export function bookingStatus(booking, now = new Date()) {
-  if (isCancelled(booking)) return 'cancelled';
+  if (isCancelled(booking)) {
+    return 'cancelled';
+  }
   return hasDeparted(booking.ride, now) ? 'completed' : 'confirmed';
 }
 
@@ -23,8 +25,11 @@ export function splitBookings(bookings, now = new Date()) {
   const upcoming = [];
   const past = [];
   for (const booking of bookings) {
-    if (isCancelled(booking) || hasDeparted(booking.ride, now)) past.push(booking);
-    else upcoming.push(booking);
+    if (isCancelled(booking) || hasDeparted(booking.ride, now)) {
+      past.push(booking);
+    } else {
+      upcoming.push(booking);
+    }
   }
   const byTime = (a, b) => a.ride.departure_time.localeCompare(b.ride.departure_time);
   upcoming.sort(byTime);

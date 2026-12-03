@@ -3,3 +3,4 @@ uvicorn
 sqlmodel
 numpy
 pytest
+bcrypt
