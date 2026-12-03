@@ -25,7 +25,7 @@ const isDriver = computed(() => (user.value.role || '').toLowerCase() === 'drive
 const canPost = computed(() => isDriver.value && !!vehicle.value);
 const vehicleLabel = computed(() => {
   const v = vehicle.value;
-  return v ? `${v.make} ${v.model} · ${v.year} · ${v.license_plate}` : '';
+  return v ? `${v.make} ${v.model} Â· ${v.year} Â· ${v.license_plate}` : '';
 });
 const seatOptions = computed(() => {
   const capacity = vehicle.value?.seats_capacity ?? 0;
@@ -100,7 +100,7 @@ const summary = computed(() => {
     return '';
   }
   const seats = form.seats === 1 ? '1 seat' : `${form.seats} seats`;
-  return `${seats} × ${money(price.value)} = ${money(price.value * form.seats)} in shared travel costs`;
+  return `${seats} Ã— ${money(price.value)} = ${money(price.value * form.seats)} in shared travel costs`;
 });
 
 const errors = computed(() => {
@@ -231,7 +231,7 @@ const postedWhen = computed(() => {
         subtitle="Get help with gas, good company and new connections."
       />
 
-      <p v-if="loading" class="muted" role="status">Loading…</p>
+      <p v-if="loading" class="muted" role="status">Loadingâ€¦</p>
 
       <p v-else-if="loadError" class="error banner" role="alert">
         {{ loadError }}
@@ -260,7 +260,7 @@ const postedWhen = computed(() => {
           <h2 class="notice-title">Your ride is posted</h2>
           <p class="ride-route">{{ posted.origin }} ? {{ posted.destination }}</p>
           <p class="muted">
-            {{ postedWhen }} · {{ posted.available_seats === 1 ? '1 seat' : `${posted.available_seats} seats` }} ·
+            {{ postedWhen }} Â· {{ posted.available_seats === 1 ? '1 seat' : `${posted.available_seats} seats` }} Â·
             {{ money(posted.price_per_seat) }} per seat
           </p>
         </div>
@@ -343,7 +343,7 @@ const postedWhen = computed(() => {
             <li v-for="e in errors" :key="e">{{ e }}</li>
           </ul>
           <p v-if="saveError" class="error" role="alert">{{ saveError }}</p>
-          <PrimaryButton type="submit" :title="saving ? 'Publishing…' : 'Publish ride'" :icon="icons.arrowUpRight" :disabled="saving" />
+          <PrimaryButton type="submit" :title="saving ? 'Publishingâ€¦' : 'Publish ride'" :icon="icons.arrowUpRight" :disabled="saving" />
         </div>
       </form>
 
