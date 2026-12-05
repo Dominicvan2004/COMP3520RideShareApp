@@ -33,5 +33,19 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Compile check
+        run: |
+          python -m compileall -q .
+          echo "Backend compiled with no syntax errors"
+
       - name: Run pytest
         run: pytest -v tests.py
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simulated deploy
+        run: |
+          echo "All backend tests passed"
+          echo "Application would be deployed here (FastAPI backend)"

@@ -33,3 +33,12 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simulated deploy
+        run: |
+          echo "All frontend tests passed and the production build succeeded"
+          echo "Application would be deployed here (Vue frontend, dist/ folder)" 
